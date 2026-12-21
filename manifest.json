@@ -1,0 +1,82 @@
+{
+  "manifest_version": 3,
+  "name": "Michael",
+  "short_name": "Michael",
+  "description": "Michael 的个人全能浏览器助手——静默模块化网页净化与免打扰扩展（百度贴吧去广告、新浪 7x24 彻底静音）",
+  "version": "1.1.0",
+
+  "permissions": [
+    "storage",
+    "tabs",
+    "activeTab"
+  ],
+
+  "host_permissions": [
+    "*://tieba.baidu.com/*",
+    "*://*.tieba.baidu.com/*",
+    "*://finance.sina.com.cn/7x24*"
+  ],
+
+  "background": {
+    "service_worker": "background.js"
+  },
+
+  "action": {
+    "default_title": "Michael — 个人全能扩展",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png",
+    "256": "icons/icon-256.png"
+  },
+
+  "content_scripts": [
+    {
+      "matches": [
+        "*://tieba.baidu.com/*",
+        "*://*.tieba.baidu.com/*"
+      ],
+      "js": [
+        "core/modules-meta.js",
+        "core/storage.js",
+        "core/content-runtime.js",
+        "modules/tieba-ad-cleaner/index.js",
+        "content/bootstrap.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "*://finance.sina.com.cn/7x24*"
+      ],
+      "js": [
+        "modules/sina-7x24-mute/page-silencer.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "*://finance.sina.com.cn/7x24*"
+      ],
+      "js": [
+        "core/modules-meta.js",
+        "core/storage.js",
+        "core/content-runtime.js",
+        "modules/sina-7x24-mute/index.js",
+        "content/bootstrap.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}
