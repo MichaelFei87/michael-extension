@@ -463,6 +463,299 @@ const WEIBO_FIXTURE_HTML = `<!doctype html>
 </body>
 </html>`;
 
+const BILIBILI_FIXTURE_HTML = `<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>哔哩哔哩 (゜-゜)つロ 干杯~-bilibili (测试仿真页面)</title>
+  <style>
+    body { font-family: sans-serif; margin: 0; padding: 16px; background: #fff; }
+    .container.is-version8 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-width: 1080px; }
+    .feed-card { background: #f6f7f8; border-radius: 8px; padding: 10px; min-height: 180px; position: relative; }
+    .bili-video-card__info--no-interest { display: none; cursor: pointer; }
+    .bili-video-card__info--popover { position: fixed; right: 20px; top: 20px; background: #fff; border: 1px solid #ddd; padding: 8px; z-index: 99; }
+    .ad-report, .video-card-ad-small, .slide-ad-exp, .palette-button-adcard { min-height: 60px; background: #ffe4e6; margin: 8px 0; }
+  </style>
+</head>
+<body>
+  <!-- Bilibili's exact isAdBlockExtensionExist bait probe (MUST NEVER get display:none!) -->
+  <div id="bili-adblock-bait" style="position:absolute;left:-9999px;">
+    <a id="bili-bait-cm-link" href="//cm.bilibili.com/cm/api/fees/pc/bait">bait</a>
+  </div>
+
+  <main id="i_cecream">
+    <div class="container is-version8" id="bili-feed-grid">
+      <!-- 1. Normal Video Card (MUST stay visible!) -->
+      <div class="feed-card" id="bili-normal-1">
+        <div class="bili-feed-card">
+          <div class="bili-video-card is-rcmd enable-no-interest">
+            <div class="bili-video-card__wrap">
+              <div class="bili-video-card__no-interest" style="display: none;"><span>不感兴趣</span></div>
+              <a class="bili-video-card__image--link" href="https://www.bilibili.com/video/BV1Normal001" data-mod="tianma.1-1-1">
+                <div class="bili-video-card__image">
+                  <div class="bili-video-card__mask">
+                    <div class="bili-video-card__stats">
+                      <div class="bili-video-card__stats--left">
+                        <span class="bili-video-card__stats--item"><svg class="bili-video-card__stats--icon"></svg><span class="bili-video-card__stats--text">95.8万</span></span>
+                      </div>
+                      <span class="bili-video-card__stats__duration">11:59</span>
+                    </div>
+                  </div>
+                </div>
+              </a>
+              <div class="bili-video-card__info">
+                <div class="bili-video-card__info--right">
+                  <div class="bili-video-card__info--no-interest" style="display:none;">⋮</div>
+                  <h3 class="bili-video-card__info--tit"><a href="https://www.bilibili.com/video/BV1Normal001">正常硬核科普视频</a></h3>
+                  <div class="bili-video-card__info--bottom">
+                    <div class="bili-video-card__info--icon-text">已关注</div>
+                    <a class="bili-video-card__info--owner" href="//space.bilibili.com/10001"><span class="bili-video-card__info--author">科普UP主</span></a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Homepage Grid Standard Ad Card ("广告" in cover stats + cm.bilibili.com + data-mod="extension" + ... menu) -->
+      <div class="feed-card" id="bili-ad-grid-standard">
+        <div class="bili-feed-card">
+          <div class="bili-video-card is-rcmd enable-no-interest" data-mock-ad-panel="1">
+            <div class="bili-video-card__wrap">
+              <div class="bili-video-card__no-interest" style="display: none;"><span>不感兴趣</span></div>
+              <a class="bili-video-card__image--link" id="bili-ad-std-cover-link" href="https://cm.bilibili.com/cm/api/fees/pc?id=101" data-mod="extension">
+                <div class="bili-video-card__image">
+                  <div class="bili-video-card__mask">
+                    <div class="bili-video-card__stats">
+                      <div class="bili-video-card__stats--left"></div>
+                      <span class="bili-video-card__stats--text">广告</span>
+                    </div>
+                  </div>
+                </div>
+              </a>
+              <div class="bili-video-card__info">
+                <div class="bili-video-card__info--right">
+                  <div class="bili-video-card__info--no-interest" id="bili-ad-std-dots" style="display:none;">⋮</div>
+                  <h3 class="bili-video-card__info--tit"><a href="https://cm.bilibili.com/cm/api/fees/pc?id=101" data-mod="extension">某手机限时大促广告</a></h3>
+                  <div class="bili-video-card__info--bottom">
+                    <div class="bili-video-card__info--rcmd-text">广告</div>
+                    <a class="bili-video-card__info--owner disable-hover" href="https://cm.bilibili.com/cm/api/fees/pc?id=101"><span class="bili-video-card__info--author">品牌官方</span></a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Creative Ad Card (card_type=82: real BV video link + rocket direct-child stats--icon + orange rcmd-text "创作推广") -->
+      <div class="feed-card" id="bili-ad-grid-creative">
+        <div class="bili-feed-card">
+          <div class="bili-video-card is-rcmd enable-no-interest" data-mock-ad-panel="1">
+            <div class="bili-video-card__wrap">
+              <div class="bili-video-card__no-interest" style="display: none;"><span>不感兴趣</span></div>
+              <a class="bili-video-card__image--link" href="https://www.bilibili.com/video/BV1CreativeAd82" data-mod="extension">
+                <div class="bili-video-card__image">
+                  <div class="bili-video-card__mask">
+                    <div class="bili-video-card__stats">
+                      <div class="bili-video-card__stats--left">
+                        <span class="bili-video-card__stats--item"><span class="bili-video-card__stats--text">12.3万</span></span>
+                      </div>
+                      <svg class="bili-video-card__stats--icon" data-icon="homeicon/rocket_flat/1"></svg>
+                    </div>
+                  </div>
+                </div>
+              </a>
+              <div class="bili-video-card__info">
+                <div class="bili-video-card__info--right">
+                  <div class="bili-video-card__info--no-interest" id="bili-ad-creative-dots" style="display:none;">⋮</div>
+                  <h3 class="bili-video-card__info--tit"><a href="https://www.bilibili.com/video/BV1CreativeAd82" data-mod="extension">火箭起飞创作推广视频</a></h3>
+                  <div class="bili-video-card__info--bottom">
+                    <div class="bili-video-card__info--rcmd-text">创作推广</div>
+                    <a class="bili-video-card__info--owner" href="//space.bilibili.com/20002"><span class="bili-video-card__info--author">推广UP主</span></a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Game / MiniProgram Ad Card (div.bili-video-card__image--link + "广告" + 去小程序) -->
+      <div class="feed-card" id="bili-ad-grid-game">
+        <div class="bili-feed-card">
+          <div class="bili-video-card is-rcmd enable-no-interest">
+            <div class="bili-video-card__wrap">
+              <div class="bili-video-card__image--link">
+                <div class="bili-video-card__image">
+                  <div class="bili-video-card__mask">
+                    <div class="bili-video-card__stats">
+                      <div class="bili-video-card__stats--left"></div>
+                      <span class="bili-video-card__stats--text">广告</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="bili-video-card__info">
+                <div class="bili-video-card__info--right">
+                  <h3 class="bili-video-card__info--tit"><a>点开即玩小游戏推广</a></h3>
+                  <div class="bili-video-card__info--bottom">
+                    <div class="bili-video-card__info--owner disable-hover"><span class="bili-video-card__info--author">去小程序</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. Legacy .bili-video-card__info--ad class ad card -->
+      <div class="feed-card" id="bili-ad-grid-legacy">
+        <div class="bili-video-card">
+          <div class="bili-video-card__info">
+            <h3 class="bili-video-card__info--tit"><a href="https://www.bilibili.com/video/BV1LegacyAd">旧版类名广告</a></h3>
+            <div class="bili-video-card__info--bottom">
+              <span class="bili-video-card__info--ad">广告</span>
+              <a class="bili-video-card__info--owner"><span class="bili-video-card__info--author">旧版广告主</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. Heuristic obfuscated "商业推广" badge in bottom bar -->
+      <div class="feed-card" id="bili-ad-grid-heuristic">
+        <div class="bili-video-card">
+          <div class="bili-video-card__info">
+            <h3 class="bili-video-card__info--tit"><a href="https://www.bilibili.com/video/BV1ObfAd">混淆类名推广视频</a></h3>
+            <div class="bili-video-card__info--bottom">
+              <span class="x-obf-badge">商业推广</span>
+              <a class="bili-video-card__info--owner"><span class="bili-video-card__info--author">神秘金主</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. Normal Video literally titled "广告" & mentioning "创作推广" (MUST NOT be hidden!) -->
+      <div class="feed-card" id="bili-normal-title-ad">
+        <div class="bili-feed-card">
+          <div class="bili-video-card is-rcmd">
+            <div class="bili-video-card__wrap">
+              <a class="bili-video-card__image--link" href="https://www.bilibili.com/video/BV1NormalTitleAd" data-mod="tianma.1-1-2">
+                <div class="bili-video-card__mask">
+                  <div class="bili-video-card__stats">
+                    <div class="bili-video-card__stats--left">
+                      <span class="bili-video-card__stats--item"><span class="bili-video-card__stats--text">8.1万</span></span>
+                    </div>
+                    <span class="bili-video-card__stats__duration">08:42</span>
+                  </div>
+                </div>
+              </a>
+              <div class="bili-video-card__info">
+                <h3 class="bili-video-card__info--tit"><a href="https://www.bilibili.com/video/BV1NormalTitleAd">广告</a></h3>
+                <div class="bili-video-card__info--bottom">
+                  <a class="bili-video-card__info--owner" href="//space.bilibili.com/10002"><span class="bili-video-card__info--author">广告</span></a>
+                  <a href="https://finance.qq.com/a/123">参考资料</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Video detail page sidebar & floating ad slots -->
+    <aside id="bili-right-sidebar">
+      <div class="ad-report video-card-ad-small" id="bili-ad-detail-sidebar">播放页右侧推荐广告</div>
+      <div class="slide-ad-exp" id="bili-ad-detail-slide">播放页轮播广告</div>
+      <div class="vcd" id="bili-ad-vcd"><a href="https://cm.bilibili.com/vcd">商业横幅</a></div>
+      <div class="vcd" id="bili-normal-vcd"><a href="https://www.bilibili.com/blackboard/activity.html">普通非广告板块</a></div>
+      <div class="palette-button-adcard" id="bili-ad-palette">首页右下角悬浮广告挂件</div>
+    </aside>
+
+    <!-- Dynamic feed (t.bilibili.com) items -->
+    <section id="bili-dyn-list">
+      <div class="bili-dyn-item" id="bili-ad-dyn">
+        <div class="bili-dyn-item__author">商业账号</div>
+        <span class="bili-dyn-item__tag">广告</span>
+        <div class="bili-dyn-content">动态流推广内容</div>
+      </div>
+      <div class="bili-dyn-item" id="bili-normal-dyn">
+        <div class="bili-dyn-item__author">关注UP主</div>
+        <div class="bili-dyn-content">今天吐槽一下网页上的<span>广告</span>真烦</div>
+      </div>
+    </section>
+
+    <!-- Report modal containing "广告" (MUST NEVER be hidden!) -->
+    <div role="dialog" id="bili-normal-dialog">
+      <div class="bili-video-card"><span>广告</span><input type="radio" name="b_reason" /></div>
+    </div>
+  </main>
+
+  <script>
+    // Simulate Bilibili's EXACT Vue 3 hover-to-open VPopover flow on [data-mock-ad-panel="1"] cards
+    window.__biliMockStats = {
+      adLinksClicked: 0,
+      complaintClicked: 0,
+      dislikedCards: [],
+    };
+    document.getElementById('bili-ad-std-cover-link').addEventListener('click', (e) => {
+      e.preventDefault();
+      window.__biliMockStats.adLinksClicked += 1;
+    });
+
+    for (const card of document.querySelectorAll('.bili-video-card[data-mock-ad-panel="1"]')) {
+      const wrap = card.querySelector('.bili-video-card__wrap');
+      const dots = card.querySelector('.bili-video-card__info--no-interest');
+      const mask = card.querySelector('.bili-video-card__no-interest');
+      const feedId = card.closest('.feed-card').id;
+      let activePopover = null;
+
+      wrap.addEventListener('mouseenter', () => {
+        dots.style.display = 'flex';
+      });
+      wrap.addEventListener('mouseleave', () => {
+        if (!activePopover) dots.style.display = 'none';
+      });
+      dots.addEventListener('mouseenter', () => {
+        if (activePopover) return;
+        dots.classList.add('active');
+        const pop = document.createElement('div');
+        pop.className = 'vui_popover-content bili-video-card__info--popover';
+        pop.innerHTML = \`
+          <div class="bili-video-card__info--no-interest-panel bili-video-card__info--no-interest-panel--ad">
+            <div class="bili-video-card__info--no-interest-panel--ad--item">
+              <div class="tips">不想看该内容 <span>选择理由</span></div>
+              <div class="btn-wrapper">
+                <button type="button" class="btn">内容质量差</button>
+                <button type="button" class="btn">不想看该内容</button>
+              </div>
+            </div>
+            <div class="bili-video-card__info--no-interest-panel--ad--item option-style">
+              <div class="option"><div class="option__content">投诉该广告</div></div>
+            </div>
+          </div>
+        \`;
+        for (const btn of pop.querySelectorAll('.btn-wrapper .btn')) {
+          btn.addEventListener('click', () => {
+            window.__biliMockStats.dislikedCards.push({ feedId, reason: btn.textContent.trim() });
+            mask.style.display = 'block';
+            dots.classList.remove('active');
+            pop.remove();
+            activePopover = null;
+          });
+        }
+        pop.querySelector('.option').addEventListener('click', () => {
+          window.__biliMockStats.complaintClicked += 1;
+        });
+        document.body.appendChild(pop);
+        activePopover = pop;
+      });
+    }
+  </script>
+</body>
+</html>`;
+
 async function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
@@ -537,11 +830,15 @@ async function run() {
   const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'michael-ext-e2e-'));
   const debugPort = 9333 + Math.floor(Math.random() * 500);
 
-  // Start local fixture server serving both Tieba and Weibo fixtures
+  // Start local fixture server serving Tieba, Weibo, and Bilibili fixtures
   const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     if (req.url && req.url.startsWith('/weibo-fixture')) {
       res.end(WEIBO_FIXTURE_HTML);
+      return;
+    }
+    if (req.url && req.url.startsWith('/bilibili-fixture')) {
+      res.end(BILIBILI_FIXTURE_HTML);
       return;
     }
     res.end(TIEBA_FIXTURE_HTML);
@@ -550,6 +847,7 @@ async function run() {
   const fixturePort = server.address().port;
   const fixtureUrl = `http://127.0.0.1:${fixturePort}/f?kw=cs%E8%B5%9B%E4%BA%8B`;
   const weiboFixtureUrl = `http://127.0.0.1:${fixturePort}/weibo-fixture`;
+  const bilibiliFixtureUrl = `http://127.0.0.1:${fixturePort}/bilibili-fixture`;
 
   const chromeProc = spawn(
     CHROME_BIN,
@@ -609,7 +907,7 @@ async function run() {
     assert.ok(extId, 'Michael extension service worker should be active in browser');
     console.log(`✅ Loaded Michael extension in real browser (ID: ${extId})`);
 
-    // 2. Open Michael's popup.html directly in a tab and verify zero errors & both modules rendered
+    // 2. Open Michael's simplified popup.html directly in a tab and verify compact minimal UI
     const popupTarget = await fetch(
       `http://127.0.0.1:${debugPort}/json/new?${encodeURIComponent(`chrome-extension://${extId}/popup/popup.html`)}`,
       { method: 'PUT' }
@@ -622,20 +920,27 @@ async function run() {
     const popupCheck = await popupCdp.evaluate(`(() => {
       const title = document.querySelector('h1')?.textContent?.trim();
       const masterChecked = document.querySelector('#master-toggle')?.checked;
-      const moduleTitles = Array.from(document.querySelectorAll('.module-title')).map(e => e.textContent.trim());
-      const toggleBtns = Array.from(document.querySelectorAll('.options-toggle-btn')).length;
-      return { title, masterChecked, moduleTitles, toggleBtns };
+      const moduleNames = Array.from(document.querySelectorAll('.module-name')).map(e => e.textContent.trim());
+      const moduleStates = Array.from(document.querySelectorAll('.module-state')).map(e => e.textContent.trim());
+      const moduleSwitches = document.querySelectorAll('.module-row input[type="checkbox"]').length;
+      const hasLegacyOptionDrawers = document.querySelectorAll('.options-toggle-btn, .module-desc, #activity-list').length > 0;
+      const appHeight = Math.round(document.querySelector('.app')?.getBoundingClientRect().height || 0);
+      return { title, masterChecked, moduleNames, moduleStates, moduleSwitches, hasLegacyOptionDrawers, appHeight };
     })()`);
 
     assert.equal(popupCheck.title, 'Michael');
     assert.equal(popupCheck.masterChecked, true);
-    assert.deepEqual(popupCheck.moduleTitles, [
-      '百度贴吧 · 去除 Inline 广告',
-      '新浪 7x24 · 彻底静音',
-      '微博 · 屏蔽 Inline 广告与荐读',
+    assert.deepEqual(popupCheck.moduleNames, [
+      '贴吧去广告',
+      '新浪7x24静音',
+      '微博去广告',
+      'B站去广告',
     ]);
-    assert.equal(popupCheck.toggleBtns, 3);
-    console.log('✅ Popup UI rendered cleanly with master switch and all 3 modules');
+    assert.deepEqual(popupCheck.moduleStates, ['已启用', '已启用', '已启用', '已启用']);
+    assert.equal(popupCheck.moduleSwitches, 4);
+    assert.equal(popupCheck.hasLegacyOptionDrawers, false, 'Simplified popup must have no option drawers, descriptions, or activity list');
+    assert.ok(popupCheck.appHeight > 120 && popupCheck.appHeight < 340, `Popup should stay compact, got ${popupCheck.appHeight}px`);
+    console.log(`✅ Simplified Popup UI rendered cleanly (${popupCheck.appHeight}px tall, 4 compact module rows)`);
 
     // 3. Connect to the Tieba fixture page and inject Michael's real content scripts to test DOM engine
     const pageTarget = targets.find((t) => t.type === 'page' && t.url.includes('127.0.0.1'));
@@ -1125,7 +1430,206 @@ async function run() {
       weiboCdp.close();
     }
 
-    // 5. Test REAL https://finance.sina.com.cn/7x24/ with Michael loaded:
+    // 5. Test Bilibili Inline Ad Cleaner (bilibili-ad-cleaner) in real browser
+    const biliTarget = await fetch(
+      `http://127.0.0.1:${debugPort}/json/new?${encodeURIComponent(bilibiliFixtureUrl)}`,
+      { method: 'PUT' }
+    ).then((r) => r.json());
+
+    const biliCdp = new CDPClient(biliTarget.webSocketDebuggerUrl);
+    try {
+      await biliCdp.send('Runtime.enable');
+      await sleep(300);
+
+      for (const rel of [
+        'core/modules-meta.js',
+        'core/storage.js',
+        'core/content-runtime.js',
+        'modules/bilibili-ad-cleaner/index.js',
+      ]) {
+        const code = fs.readFileSync(path.join(EXT_ROOT, rel), 'utf8');
+        await biliCdp.evaluate(code);
+      }
+
+      // 5a. Default 'hide' mode: verify all 10 grid/sidebar/floating/dynamic ads hidden,
+      //     Bilibili anti-adblock bait anchor untouched, CSS Grid reflow intact, ZERO false positives!
+      const biliHideRes = await biliCdp.evaluate(`(() => {
+        const cleaner = globalThis.MichaelExt.BilibiliAdCleaner.createBilibiliAdCleaner({
+          moduleId: 'bilibili-ad-cleaner',
+          log: () => {},
+          reportStats: () => {},
+        });
+        globalThis.__michaelBiliCleaner = cleaner;
+        cleaner.start({
+          mode: 'hide',
+          hideAfterDislike: true,
+          cleanFeedGridAds: true,
+          cleanPageBannerAndSidebarAds: true,
+          enableHeuristics: true,
+          debugLog: false,
+        });
+
+        const isHidden = (id) => {
+          const el = document.getElementById(id);
+          if (!el) return true;
+          const style = getComputedStyle(el);
+          return style.display === 'none' || el.getBoundingClientRect().height === 0;
+        };
+
+        return {
+          // Ads MUST be hidden
+          adStandard: isHidden('bili-ad-grid-standard'),
+          adCreative: isHidden('bili-ad-grid-creative'),
+          adGame: isHidden('bili-ad-grid-game'),
+          adLegacy: isHidden('bili-ad-grid-legacy'),
+          adHeuristic: isHidden('bili-ad-grid-heuristic'),
+          adDetailSidebar: isHidden('bili-ad-detail-sidebar'),
+          adDetailSlide: isHidden('bili-ad-detail-slide'),
+          adVcd: isHidden('bili-ad-vcd'),
+          adPalette: isHidden('bili-ad-palette'),
+          adDyn: isHidden('bili-ad-dyn'),
+          // Bilibili anti-adblock bait probe MUST remain display !== 'none'
+          baitDisplay: getComputedStyle(document.getElementById('bili-bait-cm-link')).display,
+          // Normal videos, dynamic posts & modals MUST stay visible
+          normal1: isHidden('bili-normal-1'),
+          normalTitleAd: isHidden('bili-normal-title-ad'),
+          normalVcd: isHidden('bili-normal-vcd'),
+          normalDyn: isHidden('bili-normal-dyn'),
+          normalDialog: isHidden('bili-normal-dialog'),
+          stats: cleaner.getStats(),
+        };
+      })()`);
+
+      assert.equal(biliHideRes.adStandard, true, 'Bilibili standard grid ad must be hidden');
+      assert.equal(biliHideRes.adCreative, true, 'Bilibili rocket creative ad must be hidden');
+      assert.equal(biliHideRes.adGame, true, 'Bilibili game/miniprogram ad must be hidden');
+      assert.equal(biliHideRes.adLegacy, true, 'Bilibili legacy info--ad card must be hidden');
+      assert.equal(biliHideRes.adHeuristic, true, 'Bilibili heuristic 商业推广 card must be hidden');
+      assert.equal(biliHideRes.adDetailSidebar, true, 'Bilibili detail sidebar .ad-report must be hidden');
+      assert.equal(biliHideRes.adDetailSlide, true, 'Bilibili .slide-ad-exp must be hidden');
+      assert.equal(biliHideRes.adVcd, true, 'Bilibili corroborated cm.bilibili.com .vcd must be hidden');
+      assert.equal(biliHideRes.adPalette, true, 'Bilibili floating .palette-button-adcard must be hidden');
+      assert.equal(biliHideRes.adDyn, true, 'Bilibili dynamic ad item must be hidden');
+      assert.notEqual(biliHideRes.baitDisplay, 'none', 'Bilibili isAdBlockExtensionExist bait anchor MUST NOT have display:none');
+      assert.equal(biliHideRes.normal1, false, 'Normal Bilibili video must stay visible');
+      assert.equal(biliHideRes.normalTitleAd, false, 'Normal video titled "广告" by UP "广告" with finance.qq.com link must stay visible');
+      assert.equal(biliHideRes.normalVcd, false, 'Non-ad .vcd block must stay visible');
+      assert.equal(biliHideRes.normalDyn, false, 'Normal dynamic post mentioning "广告" must stay visible');
+      assert.equal(biliHideRes.normalDialog, false, 'Report modal with "广告" must stay visible');
+      assert.equal(biliHideRes.stats.count, 10, `Expected 10 Bilibili ads cleaned, got ${biliHideRes.stats.count}`);
+      console.log('✅ Bilibili hide mode: all 10 ad types hidden, anti-adblock bait untouched, zero false positives');
+
+      // 5b. MutationObserver infinite-scroll ad card + Bilibili "换一换" in-place .feed-card recycling check!
+      const biliDynRes = await biliCdp.evaluate(`(async () => {
+        const card = document.createElement('div');
+        card.className = 'feed-card';
+        card.id = 'bili-ad-dynamic-scroll';
+        card.innerHTML = \`
+          <div class="bili-video-card">
+            <div class="bili-video-card__stats"><span class="bili-video-card__stats--text">广告</span></div>
+            <div class="bili-video-card__info"><h3 class="bili-video-card__info--tit"><a href="https://cm.bilibili.com/scroll">滚动新广告</a></h3></div>
+          </div>
+        \`;
+        document.getElementById('bili-feed-grid').appendChild(card);
+        await new Promise((r) => setTimeout(r, 120));
+        const hiddenWhenAd = getComputedStyle(card).display === 'none';
+
+        // Simulate Bilibili "换一换" patching the exact same .feed-card slot into a normal video!
+        card.innerHTML = \`
+          <div class="bili-video-card is-rcmd">
+            <div class="bili-video-card__stats"><span class="bili-video-card__stats__duration">06:30</span></div>
+            <div class="bili-video-card__info"><h3 class="bili-video-card__info--tit"><a href="https://www.bilibili.com/video/BV1FreshNormal">换一换后的正常视频</a></h3></div>
+          </div>
+        \`;
+        await new Promise((r) => setTimeout(r, 120));
+        const restoredAfterRefresh = getComputedStyle(card).display !== 'none';
+        card.remove();
+        return { hiddenWhenAd, restoredAfterRefresh };
+      })()`);
+      assert.equal(biliDynRes.hiddenWhenAd, true, 'Dynamically scrolled-in Bilibili ad card must hide automatically');
+      assert.equal(biliDynRes.restoredAfterRefresh, true, 'In-place recycled .feed-card ("换一换") displaying a normal video MUST reappear automatically');
+
+      // 5c. Reversible stop() check + mid-flight dislike_and_hide stop()/restart() deadlock regression test
+      const biliStopRes = await biliCdp.evaluate(`(async () => {
+        globalThis.__michaelBiliCleaner.stop();
+        const styleGone = !document.getElementById('michael-bili-ad-style');
+        const restored = getComputedStyle(document.getElementById('bili-ad-grid-standard')).display !== 'none';
+
+        // Start dislike_and_hide, immediately stop() mid-flight while waitMs() is pending, then verify queue does not deadlock
+        globalThis.__michaelBiliCleaner.start({
+          mode: 'dislike_and_hide',
+          hideAfterDislike: true,
+          cleanFeedGridAds: true,
+          cleanPageBannerAndSidebarAds: true,
+          enableHeuristics: true,
+          debugLog: false,
+        });
+        await new Promise((r) => setTimeout(r, 35));
+        globalThis.__michaelBiliCleaner.stop();
+        await new Promise((r) => setTimeout(r, 30));
+        const autoMenuClearedMidStop = !document.documentElement.dataset.michaelBiliAutoMenu;
+        return { styleGone, restored, autoMenuClearedMidStop };
+      })()`);
+      assert.equal(biliStopRes.styleGone, true, 'Bilibili style tag must be removed on stop()');
+      assert.equal(biliStopRes.restored, true, 'Hidden Bilibili ad cards must restore cleanly on stop()');
+      assert.equal(biliStopRes.autoMenuClearedMidStop, true, 'Mid-flight stop() must clear auto-menu flag cleanly');
+      console.log('✅ Bilibili MutationObserver, "换一换" recycling recovery, and mid-flight stop() verified');
+
+      // 5d. 'dislike_and_hide' mode: tests exact serialized hover-to-open ... -> "不想看该内容" flow!
+      const biliDislikeRes = await biliCdp.evaluate(`(async () => {
+        window.__biliMockStats.adLinksClicked = 0;
+        window.__biliMockStats.complaintClicked = 0;
+        window.__biliMockStats.dislikedCards = [];
+
+        globalThis.__michaelBiliCleaner.start({
+          mode: 'dislike_and_hide',
+          hideAfterDislike: true,
+          cleanFeedGridAds: true,
+          cleanPageBannerAndSidebarAds: true,
+          enableHeuristics: true,
+          debugLog: false,
+        });
+
+        // Wait for serialized async queue to process both mock-popover ad cards cleanly
+        for (let i = 0; i < 40; i += 1) {
+          if (
+            window.__biliMockStats.dislikedCards.length >= 2 &&
+            getComputedStyle(document.getElementById('bili-ad-grid-creative')).display === 'none'
+          ) {
+            break;
+          }
+          await new Promise((r) => setTimeout(r, 100));
+        }
+
+        return {
+          mockStats: window.__biliMockStats,
+          stdHidden: getComputedStyle(document.getElementById('bili-ad-grid-standard')).display === 'none',
+          creativeHidden: getComputedStyle(document.getElementById('bili-ad-grid-creative')).display === 'none',
+          gameFallbackHidden: getComputedStyle(document.getElementById('bili-ad-grid-game')).display === 'none',
+          autoMenuAttrCleared: !document.documentElement.dataset.michaelBiliAutoMenu,
+          recentActions: globalThis.__michaelBiliCleaner.getStats().recentItems.map((x) => x.action),
+        };
+      })()`);
+
+      assert.equal(biliDislikeRes.mockStats.adLinksClicked, 0, 'MUST NEVER click ad cover/title link!');
+      assert.equal(biliDislikeRes.mockStats.complaintClicked, 0, 'MUST NEVER click "投诉该广告" modal option!');
+      assert.equal(biliDislikeRes.mockStats.dislikedCards.length, 2, 'Both grid ad cards with ... menu must be disliked sequentially');
+      assert.deepEqual(
+        biliDislikeRes.mockStats.dislikedCards.map((d) => d.reason),
+        ['不想看该内容', '不想看该内容'],
+        'Must prioritize "不想看该内容" over generic reasons'
+      );
+      assert.equal(biliDislikeRes.stdHidden, true, 'Standard ad card must hide after dislike');
+      assert.equal(biliDislikeRes.creativeHidden, true, 'Creative ad card must hide after dislike');
+      assert.equal(biliDislikeRes.gameFallbackHidden, true, 'Game ad without ... menu must hide via fallback');
+      assert.equal(biliDislikeRes.autoMenuAttrCleared, true, 'data-michael-bili-auto-menu flag must be cleared after queue drains');
+      assert.ok(biliDislikeRes.recentActions.includes('dislike'), 'Stats must record dislike action');
+      console.log('✅ Bilibili dislike_and_hide mode: serialized hover -> ... -> "不想看该内容" + hide verified, zero ad/complaint clicks');
+    } finally {
+      biliCdp.close();
+    }
+
+    // 6. Test REAL https://finance.sina.com.cn/7x24/ with Michael loaded:
     //    - Verify zero toolbar badge
     //    - Verify automatic browser-level tab mute
     //    - Verify MAIN-world silencer blocks createjs.Sound.play, WebAudio, HTMLAudio, speechSynthesis, Notification
@@ -1141,30 +1645,34 @@ async function run() {
     try {
       await sinaCdp.send('Runtime.enable');
       await swCdp.send('Runtime.enable');
-      for (let i = 0; i < 40; i += 1) {
+      for (let i = 0; i < 65; i += 1) {
         const ready = await sinaCdp
           .evaluate('Boolean(document.querySelector("input.soundswitch"))')
           .catch(() => false);
         if (ready) break;
         await sleep(300);
       }
-      await sleep(300);
 
-      // 5a. Check browser-level tab mute & zero badge from Michael's Service Worker
-      const swState = await swCdp.evaluate(`(async () => {
-        const tabs = await chrome.tabs.query({ url: '*://finance.sina.com.cn/7x24*' });
-        const tab = tabs[0];
-        const globalBadge = await chrome.action.getBadgeText({});
-        const tabBadge = tab ? await chrome.action.getBadgeText({ tabId: tab.id }) : null;
-        return {
-          found: Boolean(tab),
-          tabId: tab ? tab.id : null,
-          muted: Boolean(tab && tab.mutedInfo && tab.mutedInfo.muted),
-          muteReason: tab && tab.mutedInfo ? tab.mutedInfo.reason : null,
-          globalBadge,
-          tabBadge,
-        };
-      })()`);
+      // 6a. Wait briefly for browser-level tab mute & zero badge from Michael's Service Worker
+      let swState = null;
+      for (let i = 0; i < 20; i += 1) {
+        swState = await swCdp.evaluate(`(async () => {
+          const tabs = await chrome.tabs.query({ url: '*://finance.sina.com.cn/7x24*' });
+          const tab = tabs[0];
+          const globalBadge = await chrome.action.getBadgeText({});
+          const tabBadge = tab ? await chrome.action.getBadgeText({ tabId: tab.id }) : null;
+          return {
+            found: Boolean(tab),
+            tabId: tab ? tab.id : null,
+            muted: Boolean(tab && tab.mutedInfo && tab.mutedInfo.muted),
+            muteReason: tab && tab.mutedInfo ? tab.mutedInfo.reason : null,
+            globalBadge,
+            tabBadge,
+          };
+        })()`);
+        if (swState.found && swState.muted) break;
+        await sleep(200);
+      }
 
       assert.equal(swState.found, true, 'Live Sina 7x24 tab should be found');
       assert.equal(swState.muted, true, 'Live Sina 7x24 tab MUST be muted at browser level');

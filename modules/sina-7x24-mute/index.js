@@ -166,6 +166,14 @@
         observer = null;
       }
 
+      const doc = root.document;
+      if (doc) {
+        doc.removeEventListener('DOMContentLoaded', enforceDomSilence);
+      }
+      if (typeof root.removeEventListener === 'function') {
+        root.removeEventListener('load', enforceDomSilence);
+      }
+
       if (eventListenerAttached && typeof root.removeEventListener === 'function') {
         root.removeEventListener('michael:sina-mute-event', handleMainWorldBlockedEvent);
         eventListenerAttached = false;

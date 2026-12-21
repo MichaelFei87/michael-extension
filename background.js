@@ -155,11 +155,22 @@ chrome.tabs.onRemoved.addListener(async (tabId) => {
   if (muteChanged) await persistMutedTabs();
 });
 
+chrome.tabs.onCreated.addListener(async (tab) => {
+  await syncTabMute(tab);
+});
+
 chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
-  if (changeInfo.status === 'loading' && changeInfo.url) {
+  if (changeInfo.status === 'loading') {
     await ensureCacheLoaded();
-    delete tabStatsCache[String(tabId)];
-    await persistTabStats();
+    const key = String(tabId);
+    const existing = tabStatsCache[key];
+    const shouldClear =
+      Boolean(changeInfo.url) ||
+      Boolean(existing && Date.now() - (Number(existing.updatedAt) || 0) > 500);
+    if (shouldClear && existing) {
+      delete tabStatsCache[key];
+      await persistTabStats();
+    }
     chrome.action.setBadgeText({ tabId, text: '' }).catch(() => {});
   }
 
@@ -232,6 +243,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         total += Number(mod.count) || 0;
       }
       current.totalCount = total;
+      current.updatedAt = Date.now();
 
       tabStatsCache[key] = current;
       await persistTabStats();

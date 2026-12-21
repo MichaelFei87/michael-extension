@@ -11,13 +11,8 @@
       <header class="header">
         <div class="brand">
           <img class="brand-icon" src="../icons/icon-48.png" alt="Michael" />
-          <div class="brand-text">
-            <div class="brand-title-row">
-              <h1>Michael</h1>
-              <span class="version-pill" id="version-pill">v1.0.0</span>
-            </div>
-            <p class="brand-subtitle">个人全能浏览器助手</p>
-          </div>
+          <h1>Michael</h1>
+          <span class="version-pill" id="version-pill">v1.3.0</span>
         </div>
         <label class="switch" title="全局开关">
           <input type="checkbox" id="master-toggle" />
@@ -25,43 +20,15 @@
         </label>
       </header>
 
-      <section class="status-card" id="status-card">
-        <div class="status-top">
-          <div class="status-host-wrap">
-            <span class="status-dot" id="status-dot"></span>
-            <span class="status-host" id="status-host">正在检测当前页面…</span>
-          </div>
-          <span class="status-badge" id="status-badge">检测中</span>
+      <div class="page-bar" id="page-bar">
+        <div class="page-host-wrap">
+          <span class="dot" id="status-dot"></span>
+          <span class="page-host" id="status-host">检测中…</span>
         </div>
-        <div class="status-bottom">
-          <div class="metric">
-            <span class="metric-value" id="cleaned-count">0</span>
-            <span class="metric-label">本页已处理</span>
-          </div>
-          <button class="btn-primary" id="run-now-btn" type="button">立即扫描</button>
-        </div>
-      </section>
+        <span class="page-status" id="status-badge">检测中</span>
+      </div>
 
-      <section class="section">
-        <div class="section-header">
-          <h2>功能模块</h2>
-          <span class="section-meta" id="modules-count">0 个模块</span>
-        </div>
-        <div class="modules-list" id="modules-list"></div>
-      </section>
-
-      <section class="section" id="activity-section" hidden>
-        <div class="section-header">
-          <h2>本页处理记录</h2>
-          <span class="section-meta" id="activity-count"></span>
-        </div>
-        <ul class="activity-list" id="activity-list"></ul>
-      </section>
-
-      <footer class="footer">
-        <span>Michael Extension · 模块化个人扩展框架</span>
-        <span id="toast-msg" class="toast-msg"></span>
-      </footer>
+      <div class="modules-list" id="modules-list"></div>
     </div>
 
     <script src="../core/modules-meta.js"></script>

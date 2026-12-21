@@ -46,7 +46,7 @@ loadScriptIntoContext('modules/tieba-ad-cleaner/index.js', ctx);
 
 const { MichaelExt } = sandbox;
 assert.ok(MichaelExt, 'MichaelExt namespace should exist');
-assert.equal(MichaelExt.MODULES_META.length, 3);
+assert.equal(MichaelExt.MODULES_META.length, 4);
 
 // Strict ad-domain matching in tieba-ad-cleaner (no suffix false positives on finance.qq.com / game.qq.com)
 assert.equal(MichaelExt.TiebaAdCleaner.matchesAdDomain('https://e.qq.com/click'), true);
@@ -113,6 +113,7 @@ const jsFiles = [
   'modules/sina-7x24-mute/page-silencer.js',
   'modules/sina-7x24-mute/index.js',
   'modules/weibo-ad-cleaner/index.js',
+  'modules/bilibili-ad-cleaner/index.js',
   'content/bootstrap.js',
   'popup/popup.js',
 ];

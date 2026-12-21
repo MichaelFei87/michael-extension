@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "Michael",
   "short_name": "Michael",
-  "description": "Michael 的个人全能浏览器助手——静默模块化网页净化与免打扰扩展（百度贴吧去广告、新浪 7x24 彻底静音、微博去广告与荐读）",
-  "version": "1.2.0",
+  "description": "Michael 的个人全能浏览器助手——静默模块化网页净化与免打扰扩展（百度贴吧去广告、新浪 7x24 彻底静音、微博去广告与荐读、B站去广告）",
+  "version": "1.3.0",
 
   "permissions": [
     "storage",
@@ -16,7 +16,9 @@
     "*://*.tieba.baidu.com/*",
     "*://finance.sina.com.cn/7x24*",
     "*://weibo.com/*",
-    "*://*.weibo.com/*"
+    "*://*.weibo.com/*",
+    "*://bilibili.com/*",
+    "*://*.bilibili.com/*"
   ],
 
   "background": {
@@ -90,6 +92,20 @@
         "core/storage.js",
         "core/content-runtime.js",
         "modules/weibo-ad-cleaner/index.js",
+        "content/bootstrap.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "*://bilibili.com/*",
+        "*://*.bilibili.com/*"
+      ],
+      "js": [
+        "core/modules-meta.js",
+        "core/storage.js",
+        "core/content-runtime.js",
+        "modules/bilibili-ad-cleaner/index.js",
         "content/bootstrap.js"
       ],
       "run_at": "document_start"

@@ -226,9 +226,36 @@
     return false;
   }
 
+  function attachSoundPropertyHook(createJsObj) {
+    if (!createJsObj || typeof createJsObj !== 'object') return;
+    if (createJsObj.Sound) {
+      patchCreateJsSound(createJsObj.Sound);
+      return;
+    }
+    let internalSound = createJsObj.Sound;
+    try {
+      Object.defineProperty(createJsObj, 'Sound', {
+        configurable: true,
+        enumerable: true,
+        get() {
+          return internalSound;
+        },
+        set(sVal) {
+          internalSound = sVal;
+          patchCreateJsSound(sVal);
+        },
+      });
+    } catch {
+      // Ignore if Sound property cannot be redefined.
+    }
+  }
+
   if (!tryPatchCreateJs()) {
     // Watch lazily as Sina loads soundjs-0.6.2.min.js asynchronously.
     let internalCreateJs = win.createjs;
+    if (internalCreateJs && typeof internalCreateJs === 'object') {
+      attachSoundPropertyHook(internalCreateJs);
+    }
     try {
       Object.defineProperty(win, 'createjs', {
         configurable: true,
@@ -238,28 +265,7 @@
         },
         set(val) {
           internalCreateJs = val;
-          if (val && typeof val === 'object') {
-            if (val.Sound) {
-              patchCreateJsSound(val.Sound);
-            } else {
-              let internalSound = val.Sound;
-              try {
-                Object.defineProperty(val, 'Sound', {
-                  configurable: true,
-                  enumerable: true,
-                  get() {
-                    return internalSound;
-                  },
-                  set(sVal) {
-                    internalSound = sVal;
-                    patchCreateJsSound(sVal);
-                  },
-                });
-              } catch {
-                // Ignore if Sound property cannot be redefined.
-              }
-            }
-          }
+          attachSoundPropertyHook(val);
         },
       });
     } catch {

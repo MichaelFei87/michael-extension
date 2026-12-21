@@ -910,6 +910,22 @@
         }
       }
 
+      // Recover any virtual-list item recycled into a normal thread (/p/<tid> without ad markers).
+      for (const el of Array.from(hiddenElements)) {
+        if (!el.isConnected) {
+          hiddenElements.delete(el);
+          continue;
+        }
+        if (!matchedCards.has(el) && countNormalThreadLinks(el) > 0 && !hasExplicitAdMarker(el)) {
+          el.classList.remove(HIDDEN_CLASS, CLICK_PENDING_CLASS);
+          delete el.dataset.michaelAdHidden;
+          delete el.dataset.michaelAdRule;
+          delete el.dataset.michaelAdClicked;
+          hiddenElements.delete(el);
+          processedElements.delete(el);
+        }
+      }
+
       let newlyCleaned = 0;
       for (const [card, rule] of topLevelMatches) {
         if (applyActionToCard(card, rule)) {
@@ -968,6 +984,8 @@
                   break;
                 }
               }
+            } else if (m.type === 'attributes') {
+              relevant = true;
             }
             if (relevant) break;
           }
@@ -978,6 +996,8 @@
         observer.observe(doc.documentElement, {
           childList: true,
           subtree: true,
+          attributes: true,
+          attributeFilter: ['data-key', 'dsp-data-track', 'ad-dom-img'],
         });
       }
     }
