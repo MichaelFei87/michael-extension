@@ -48,6 +48,15 @@ const { MichaelExt } = sandbox;
 assert.ok(MichaelExt, 'MichaelExt namespace should exist');
 assert.equal(MichaelExt.MODULES_META.length, 4);
 
+// Enforce SemVer format and version sync across manifest.json, core/modules-meta.js, and popup/popup.html
+assert.match(manifest.version, /^\d+\.\d+\.\d+$/, 'manifest.json version must follow SemVer X.Y.Z');
+assert.equal(MichaelExt.VERSION, manifest.version, 'core/modules-meta.js VERSION must match manifest.json');
+const popupHtml = fs.readFileSync(path.join(EXT_ROOT, 'popup/popup.html'), 'utf8');
+assert.ok(
+  popupHtml.includes(`>v${manifest.version}<`),
+  `popup/popup.html version pill must match v${manifest.version}`
+);
+
 // Strict ad-domain matching in tieba-ad-cleaner (no suffix false positives on finance.qq.com / game.qq.com)
 assert.equal(MichaelExt.TiebaAdCleaner.matchesAdDomain('https://e.qq.com/click'), true);
 assert.equal(MichaelExt.TiebaAdCleaner.matchesAdDomain('https://cm.e.qq.com/click'), true);

@@ -1399,6 +1399,7 @@
       const mode = options.mode || 'hide';
 
       // Fast path: already hidden with the same post identity.
+      // Still re-record stats if countedKeys was cleared (e.g. after SPA onNavigate()).
       if (
         mode === 'hide' &&
         el.getAttribute(HIDDEN_ATTR) === '1' &&
@@ -1406,6 +1407,9 @@
       ) {
         if (el.getAttribute(SCOPE_ATTR) !== scope) el.setAttribute(SCOPE_ATTR, scope);
         if (el.getAttribute(RULE_ATTR) !== rule) el.setAttribute(RULE_ATTR, rule);
+        if (!countedKeys.has(stableKey)) {
+          return recordCleaned(el, rule, 'hide', stableKey);
+        }
         return false;
       }
 

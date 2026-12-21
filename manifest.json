@@ -3,7 +3,7 @@
   "name": "Michael",
   "short_name": "Michael",
   "description": "Michael 的个人全能浏览器助手——静默模块化网页净化与免打扰扩展（百度贴吧去广告、新浪 7x24 彻底静音、微博去广告与荐读、B站去广告）",
-  "version": "1.3.0",
+  "version": "1.3.1",
 
   "permissions": [
     "storage",
@@ -18,7 +18,9 @@
     "*://weibo.com/*",
     "*://*.weibo.com/*",
     "*://bilibili.com/*",
-    "*://*.bilibili.com/*"
+    "*://www.bilibili.com/*",
+    "*://search.bilibili.com/*",
+    "*://t.bilibili.com/*"
   ],
 
   "background": {
@@ -99,7 +101,9 @@
     {
       "matches": [
         "*://bilibili.com/*",
-        "*://*.bilibili.com/*"
+        "*://www.bilibili.com/*",
+        "*://search.bilibili.com/*",
+        "*://t.bilibili.com/*"
       ],
       "js": [
         "core/modules-meta.js",

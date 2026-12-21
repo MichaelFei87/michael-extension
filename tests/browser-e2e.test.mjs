@@ -682,9 +682,18 @@ const BILIBILI_FIXTURE_HTML = `<!doctype html>
       </div>
       <div class="bili-dyn-item" id="bili-normal-dyn">
         <div class="bili-dyn-item__author">关注UP主</div>
+        <span class="head-tag">原创</span>
         <div class="bili-dyn-content">今天吐槽一下网页上的<span>广告</span>真烦</div>
       </div>
     </section>
+
+    <!-- Operator / game sidebar card whose title is literally "广告" (MUST NOT be hidden!) -->
+    <div class="video-page-operator-card-small" id="bili-normal-operator-card">
+      <div class="info">
+        <p class="title">广告</p>
+        <div class="upname">广告</div>
+      </div>
+    </div>
 
     <!-- Report modal containing "广告" (MUST NEVER be hidden!) -->
     <div role="dialog" id="bili-normal-dialog">
@@ -708,6 +717,7 @@ const BILIBILI_FIXTURE_HTML = `<!doctype html>
       const wrap = card.querySelector('.bili-video-card__wrap');
       const dots = card.querySelector('.bili-video-card__info--no-interest');
       const mask = card.querySelector('.bili-video-card__no-interest');
+      const infoBox = card.querySelector('.bili-video-card__info');
       const feedId = card.closest('.feed-card').id;
       let activePopover = null;
 
@@ -740,6 +750,8 @@ const BILIBILI_FIXTURE_HTML = `<!doctype html>
           btn.addEventListener('click', () => {
             window.__biliMockStats.dislikedCards.push({ feedId, reason: btn.textContent.trim() });
             mask.style.display = 'block';
+            // Match real Bilibili Vue template: v-show="!isNoInterest" hides .bili-video-card__info!
+            if (infoBox) infoBox.style.display = 'none';
             dots.classList.remove('active');
             pop.remove();
             activePopover = null;
@@ -1495,6 +1507,7 @@ async function run() {
           normalTitleAd: isHidden('bili-normal-title-ad'),
           normalVcd: isHidden('bili-normal-vcd'),
           normalDyn: isHidden('bili-normal-dyn'),
+          normalOperatorCard: isHidden('bili-normal-operator-card'),
           normalDialog: isHidden('bili-normal-dialog'),
           stats: cleaner.getStats(),
         };
@@ -1514,10 +1527,18 @@ async function run() {
       assert.equal(biliHideRes.normal1, false, 'Normal Bilibili video must stay visible');
       assert.equal(biliHideRes.normalTitleAd, false, 'Normal video titled "广告" by UP "广告" with finance.qq.com link must stay visible');
       assert.equal(biliHideRes.normalVcd, false, 'Non-ad .vcd block must stay visible');
-      assert.equal(biliHideRes.normalDyn, false, 'Normal dynamic post mentioning "广告" must stay visible');
+      assert.equal(biliHideRes.normalDyn, false, 'Normal dynamic post mentioning "广告" with .head-tag must stay visible');
+      assert.equal(biliHideRes.normalOperatorCard, false, 'Operator sidebar card titled "广告" must stay visible');
       assert.equal(biliHideRes.normalDialog, false, 'Report modal with "广告" must stay visible');
       assert.equal(biliHideRes.stats.count, 10, `Expected 10 Bilibili ads cleaned, got ${biliHideRes.stats.count}`);
-      console.log('✅ Bilibili hide mode: all 10 ad types hidden, anti-adblock bait untouched, zero false positives');
+
+      // Verify SPA onNavigate() re-counts still-connected hidden ads instead of dropping to 0
+      const biliNavStats = await biliCdp.evaluate(`(() => {
+        globalThis.__michaelBiliCleaner.onNavigate();
+        return globalThis.__michaelBiliCleaner.getStats().count;
+      })()`);
+      assert.equal(biliNavStats, 10, `onNavigate() must recount still-hidden ads, got ${biliNavStats}`);
+      console.log('✅ Bilibili hide mode & onNavigate() recount: all 10 ad types hidden, bait untouched, zero false positives');
 
       // 5b. MutationObserver infinite-scroll ad card + Bilibili "换一换" in-place .feed-card recycling check!
       const biliDynRes = await biliCdp.evaluate(`(async () => {
@@ -1581,6 +1602,50 @@ async function run() {
         window.__biliMockStats.complaintClicked = 0;
         window.__biliMockStats.dislikedCards = [];
 
+        // Also add an info-only-badge ad card (matched solely by .bili-video-card__info--rcmd-text)
+        // to verify that when Bilibili hides .bili-video-card__info after dislike, subsequent scan()
+        // reconciliation NEVER unhides the card!
+        const infoOnlyCard = document.createElement('div');
+        infoOnlyCard.className = 'feed-card';
+        infoOnlyCard.id = 'bili-ad-info-only';
+        infoOnlyCard.innerHTML = \`
+          <div class="bili-video-card is-rcmd enable-no-interest">
+            <div class="bili-video-card__wrap">
+              <div class="bili-video-card__no-interest" style="display: none;"><span>不感兴趣</span></div>
+              <a class="bili-video-card__image--link" href="https://www.bilibili.com/video/BV1InfoOnlyAd">
+                <div class="bili-video-card__stats"><span class="bili-video-card__stats__duration">03:10</span></div>
+              </a>
+              <div class="bili-video-card__info">
+                <div class="bili-video-card__info--no-interest" style="display:none;">⋮</div>
+                <h3 class="bili-video-card__info--tit"><a href="https://www.bilibili.com/video/BV1InfoOnlyAd">仅底栏角标广告</a></h3>
+                <div class="bili-video-card__info--bottom"><div class="bili-video-card__info--rcmd-text">广告</div></div>
+              </div>
+            </div>
+          </div>
+        \`;
+        document.getElementById('bili-feed-grid').appendChild(infoOnlyCard);
+        {
+          const wrap = infoOnlyCard.querySelector('.bili-video-card__wrap');
+          const dots = infoOnlyCard.querySelector('.bili-video-card__info--no-interest');
+          const mask = infoOnlyCard.querySelector('.bili-video-card__no-interest');
+          const infoBox = infoOnlyCard.querySelector('.bili-video-card__info');
+          wrap.addEventListener('mouseenter', () => { dots.style.display = 'flex'; });
+          dots.addEventListener('mouseenter', () => {
+            const pop = document.createElement('div');
+            pop.className = 'vui_popover-content bili-video-card__info--popover';
+            pop.innerHTML = '<div class="bili-video-card__info--no-interest-panel"><div class="bili-video-card__info--no-interest-panel--item">不想看此UP主</div><div class="bili-video-card__info--no-interest-panel--item">内容不感兴趣</div></div>';
+            for (const item of pop.querySelectorAll('.bili-video-card__info--no-interest-panel--item')) {
+              item.addEventListener('click', () => {
+                window.__biliMockStats.dislikedCards.push({ feedId: 'bili-ad-info-only', reason: item.textContent.trim() });
+                mask.style.display = 'block';
+                infoBox.style.display = 'none';
+                pop.remove();
+              });
+            }
+            document.body.appendChild(pop);
+          });
+        }
+
         globalThis.__michaelBiliCleaner.start({
           mode: 'dislike_and_hide',
           hideAfterDislike: true,
@@ -1590,21 +1655,27 @@ async function run() {
           debugLog: false,
         });
 
-        // Wait for serialized async queue to process both mock-popover ad cards cleanly
-        for (let i = 0; i < 40; i += 1) {
+        // Wait for serialized async queue to process all 3 mock-popover ad cards cleanly
+        for (let i = 0; i < 60; i += 1) {
           if (
-            window.__biliMockStats.dislikedCards.length >= 2 &&
-            getComputedStyle(document.getElementById('bili-ad-grid-creative')).display === 'none'
+            window.__biliMockStats.dislikedCards.length >= 3 &&
+            getComputedStyle(infoOnlyCard).display === 'none'
           ) {
             break;
           }
           await new Promise((r) => setTimeout(r, 100));
         }
 
+        // Force a fresh observer scan AFTER .bili-video-card__info was set display:none by Bilibili!
+        globalThis.__michaelBiliCleaner.scan('observer');
+        const infoOnlyStillHiddenAfterRescan = getComputedStyle(infoOnlyCard).display === 'none';
+        infoOnlyCard.remove();
+
         return {
           mockStats: window.__biliMockStats,
           stdHidden: getComputedStyle(document.getElementById('bili-ad-grid-standard')).display === 'none',
           creativeHidden: getComputedStyle(document.getElementById('bili-ad-grid-creative')).display === 'none',
+          infoOnlyStillHiddenAfterRescan,
           gameFallbackHidden: getComputedStyle(document.getElementById('bili-ad-grid-game')).display === 'none',
           autoMenuAttrCleared: !document.documentElement.dataset.michaelBiliAutoMenu,
           recentActions: globalThis.__michaelBiliCleaner.getStats().recentItems.map((x) => x.action),
@@ -1613,18 +1684,206 @@ async function run() {
 
       assert.equal(biliDislikeRes.mockStats.adLinksClicked, 0, 'MUST NEVER click ad cover/title link!');
       assert.equal(biliDislikeRes.mockStats.complaintClicked, 0, 'MUST NEVER click "投诉该广告" modal option!');
-      assert.equal(biliDislikeRes.mockStats.dislikedCards.length, 2, 'Both grid ad cards with ... menu must be disliked sequentially');
+      assert.equal(biliDislikeRes.mockStats.dislikedCards.length, 3, 'All 3 grid ad cards with ... menu must be disliked sequentially');
       assert.deepEqual(
         biliDislikeRes.mockStats.dislikedCards.map((d) => d.reason),
-        ['不想看该内容', '不想看该内容'],
-        'Must prioritize "不想看该内容" over generic reasons'
+        ['不想看该内容', '不想看该内容', '内容不感兴趣'],
+        'Must pick "不想看该内容" on ad panels and "内容不感兴趣" (NEVER "不想看此UP主") on standard panels'
       );
       assert.equal(biliDislikeRes.stdHidden, true, 'Standard ad card must hide after dislike');
       assert.equal(biliDislikeRes.creativeHidden, true, 'Creative ad card must hide after dislike');
+      assert.equal(
+        biliDislikeRes.infoOnlyStillHiddenAfterRescan,
+        true,
+        'Disliked info-only ad card MUST remain hidden on subsequent scans after Bilibili hides .bili-video-card__info'
+      );
       assert.equal(biliDislikeRes.gameFallbackHidden, true, 'Game ad without ... menu must hide via fallback');
       assert.equal(biliDislikeRes.autoMenuAttrCleared, true, 'data-michael-bili-auto-menu flag must be cleared after queue drains');
       assert.ok(biliDislikeRes.recentActions.includes('dislike'), 'Stats must record dislike action');
       console.log('✅ Bilibili dislike_and_hide mode: serialized hover -> ... -> "不想看该内容" + hide verified, zero ad/complaint clicks');
+
+      // 5e. Homepage floor-aside grid alignment regression test (real 1440px 5-col -> resize -> 1280px 4-col
+      //     with Bilibili's exact :nth-of-type media rules) + search.bilibili.com .col_* column collapse!
+      await biliCdp.send('Emulation.setDeviceMetricsOverride', {
+        width: 1440,
+        height: 900,
+        deviceScaleFactor: 1,
+        mobile: false,
+      });
+      await sleep(80);
+
+      const biliLayoutSetup = await biliCdp.evaluate(`(() => {
+        globalThis.__michaelBiliCleaner.stop();
+
+        // Inject Bilibili's EXACT production floor-aside responsive CSS rules (5-col >= 1400px, 4-col < 1400px)
+        const testStyle = document.createElement('style');
+        testStyle.id = 'test-bili-floor-aside-css';
+        testStyle.textContent = \`
+          .recommended-container_floor-aside .container { display: grid; grid-gap: 20px; position: relative; width: 1200px; }
+          .recommended-container_floor-aside .recommended-swipe { grid-column: 1 / 3; grid-row: 1 / 3; height: 340px; background: #cbd5e1; }
+          .recommended-container_floor-aside .container .feed-card,
+          .recommended-container_floor-aside .container .bili-feed-card,
+          .recommended-container_floor-aside .container .floor-single-card { height: 200px; min-height: 200px; box-sizing: border-box; padding: 0; }
+          @media (min-width: 1400px) {
+            .recommended-container_floor-aside .container { grid-template-columns: repeat(5, 1fr); }
+            .recommended-container_floor-aside .container > *:nth-of-type(5),
+            .recommended-container_floor-aside .container > *:nth-of-type(6),
+            .recommended-container_floor-aside .container > *:nth-of-type(7) { margin-top: 0; }
+            .recommended-container_floor-aside .container > *:nth-of-type(n+8) { margin-top: 40px; }
+            .recommended-container_floor-aside .container.is-version8 > *:nth-of-type(n+13) { margin-top: 24px; }
+            .recommended-container_floor-aside .container .feed-card:nth-of-type(n+12) { display: none; }
+            .recommended-container_floor-aside .container .floor-single-card:first-of-type { margin-top: 40px; }
+          }
+          @media (max-width: 1399.9px) {
+            .recommended-container_floor-aside .container { grid-template-columns: repeat(4, 1fr); }
+            .recommended-container_floor-aside .container > *:nth-of-type(n+6) { margin-top: 40px; }
+            .recommended-container_floor-aside .container.is-version8 > *:nth-of-type(n+13) { margin-top: 22px; }
+            .recommended-container_floor-aside .container .feed-card:nth-of-type(n+9) { display: none; }
+            .recommended-container_floor-aside .container .floor-single-card:first-of-type { margin-top: 40px; }
+          }
+        \`;
+        document.head.appendChild(testStyle);
+
+        const makeCard = (wrapperCls, idx, isAd) => {
+          const el = document.createElement('div');
+          el.className = wrapperCls;
+          el.id = 'layout-card-' + idx;
+          if (wrapperCls === 'floor-single-card') {
+            el.textContent = '楼层卡片';
+          } else {
+            el.innerHTML = isAd
+              ? '<div class="bili-video-card"><div class="bili-video-card__info--rcmd-text">广告</div><div class="bili-video-card__info--tit"><a href="https://cm.bilibili.com/' + idx + '">广告' + idx + '</a></div></div>'
+              : '<div class="bili-video-card"><div class="bili-video-card__stats"><span class="bili-video-card__stats__duration">05:00</span></div><div class="bili-video-card__info--tit"><a href="https://www.bilibili.com/video/BV' + idx + '">正常视频' + idx + '</a></div></div>';
+          }
+          return el;
+        };
+
+        const floorAside = document.createElement('div');
+        floorAside.id = 'test-bili-floor-aside';
+        floorAside.className = 'recommended-container_floor-aside';
+        const container = document.createElement('div');
+        container.id = 'test-bili-floor-container';
+        container.className = 'container is-version8';
+
+        // Child #1: 2x2 hero carousel
+        const swipe = document.createElement('div');
+        swipe.className = 'recommended-swipe';
+        container.appendChild(swipe);
+
+        // Children #2..#11: 10 .feed-card items — place ads at #3 (Row 1) AND #6 (Row 2)!
+        for (let i = 2; i <= 11; i += 1) {
+          container.appendChild(makeCard('feed-card', i, i === 3 || i === 6));
+        }
+        // Child #12: first .floor-single-card
+        container.appendChild(makeCard('floor-single-card', 12, false));
+        // Children #13..#22: Row 4+ .bili-feed-card items (put an ad at #15 too)
+        for (let i = 13; i <= 22; i += 1) {
+          container.appendChild(makeCard('bili-feed-card', i, i === 15));
+        }
+        floorAside.appendChild(container);
+        document.body.appendChild(floorAside);
+
+        // Search page .video-list.row > .col_3 wrapper test
+        const searchRow = document.createElement('div');
+        searchRow.id = 'test-bili-search-row';
+        searchRow.className = 'video-list row';
+        searchRow.style.display = 'flex';
+        searchRow.innerHTML = \`
+          <div class="col_3 mb_x40" id="search-col-ad"><div class="bili-video-card"><div class="bili-video-card__info--ad">广告</div></div></div>
+          <div class="col_3 mb_x40" id="search-col-normal"><div class="bili-video-card"><div class="bili-video-card__info--tit"><a href="https://www.bilibili.com/video/BVSearch1">正常搜索</a></div></div></div>
+        \`;
+        document.body.appendChild(searchRow);
+
+        globalThis.__measureFloorRows = (cols) => {
+          const c = document.getElementById('test-bili-floor-container');
+          const vis = Array.from(c.children).filter(
+            (el) => !el.classList.contains('recommended-swipe') && getComputedStyle(el).display !== 'none'
+          );
+          const topPerRow = (start, count) => vis.slice(start, start + count).map((el) => ({
+            id: el.id,
+            top: Math.round(el.getBoundingClientRect().top),
+            marginTop: getComputedStyle(el).marginTop,
+            rowAttr: el.getAttribute('data-michael-bili-row'),
+          }));
+          const perHeroRow = cols - 2;
+          return {
+            row1: topPerRow(0, perHeroRow),
+            row2: topPerRow(perHeroRow, perHeroRow),
+            row3: topPerRow(perHeroRow * 2, cols),
+            row4: topPerRow(perHeroRow * 2 + cols, cols),
+          };
+        };
+
+        globalThis.__michaelBiliCleaner.start({
+          mode: 'hide',
+          cleanFeedGridAds: true,
+          cleanPageBannerAndSidebarAds: true,
+          enableHeuristics: true,
+          debugLog: false,
+        });
+
+        return {
+          rows5: globalThis.__measureFloorRows(5),
+          searchColAdHidden: getComputedStyle(document.getElementById('search-col-ad')).display === 'none',
+          searchColNormalVisible: getComputedStyle(document.getElementById('search-col-normal')).display !== 'none',
+        };
+      })()`);
+
+      // Resize real browser viewport to 1280px (< 1400px -> 4 columns) and verify automatic window resize handler re-aligns!
+      await biliCdp.send('Emulation.setDeviceMetricsOverride', {
+        width: 1280,
+        height: 900,
+        deviceScaleFactor: 1,
+        mobile: false,
+      });
+      await sleep(150);
+
+      const biliLayoutAfterResize = await biliCdp.evaluate(`(() => {
+        const rows4 = globalThis.__measureFloorRows(4);
+        globalThis.__michaelBiliCleaner.stop();
+        const container = document.getElementById('test-bili-floor-container');
+        const rowAttrsRemainingAfterStop = container.querySelectorAll('[data-michael-bili-row]').length;
+        document.getElementById('test-bili-floor-aside')?.remove();
+        document.getElementById('test-bili-search-row')?.remove();
+        document.getElementById('test-bili-floor-aside-css')?.remove();
+        return { rows4, rowAttrsRemainingAfterStop };
+      })()`);
+      await biliCdp.send('Emulation.clearDeviceMetricsOverride');
+
+      const biliLayoutRes = { ...biliLayoutSetup, ...biliLayoutAfterResize };
+
+      const assertRowAligned = (rowCards, label, expectedMarginTop) => {
+        assert.ok(rowCards.length >= 2, `${label} should have multiple visible cards`);
+        const tops = new Set(rowCards.map((c) => c.top));
+        assert.equal(
+          tops.size,
+          1,
+          `${label} MUST have zero vertical offset across columns! Got: ${JSON.stringify(rowCards)}`
+        );
+        for (const c of rowCards) {
+          assert.equal(c.marginTop, expectedMarginTop, `${label} card ${c.id} margin-top mismatch`);
+        }
+      };
+
+      assertRowAligned(biliLayoutRes.rows5.row1, '5-col Row 1', '0px');
+      assertRowAligned(biliLayoutRes.rows5.row2, '5-col Row 2 (reflowed nth-of-type 8/9)', '0px');
+      assertRowAligned(biliLayoutRes.rows5.row3, '5-col Row 3 (reflowed floor-card & nth-of-type 13/14)', '40px');
+      assertRowAligned(biliLayoutRes.rows5.row4, '5-col Row 4', '24px');
+
+      assertRowAligned(biliLayoutRes.rows4.row1, '4-col Row 1', '0px');
+      assertRowAligned(biliLayoutRes.rows4.row2, '4-col Row 2 (reflowed nth-of-type 6/7)', '0px');
+      assertRowAligned(biliLayoutRes.rows4.row3, '4-col Row 3 (backfilled #9/#10 + anchored floor-single-card)', '40px');
+      assertRowAligned(biliLayoutRes.rows4.row4, '4-col Row 4', '22px');
+      assert.deepEqual(
+        biliLayoutRes.rows4.row3.map((c) => c.id),
+        ['layout-card-8', 'layout-card-9', 'layout-card-10', 'layout-card-12'],
+        '4-col Row 3 MUST backfill spare head-batch .feed-cards (#9, #10) and keep .floor-single-card (#12) on the right edge'
+      );
+
+      assert.equal(biliLayoutRes.searchColAdHidden, true, 'Search page .col_3 ad wrapper must collapse cleanly');
+      assert.equal(biliLayoutRes.searchColNormalVisible, true, 'Search page .col_3 normal video must stay visible');
+      assert.equal(biliLayoutRes.rowAttrsRemainingAfterStop, 0, 'stop() must clean up all data-michael-bili-row attributes');
+      console.log('✅ Bilibili grid alignment (1440px 5-col & auto-resize 1280px 4-col zero vertical offset) & search .col_* collapse verified');
     } finally {
       biliCdp.close();
     }

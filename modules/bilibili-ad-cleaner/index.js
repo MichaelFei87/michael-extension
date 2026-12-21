@@ -9,6 +9,8 @@
   const DISLIKED_ATTR = 'data-michael-bili-disliked';
   const RULE_ATTR = 'data-michael-bili-rule';
   const KEY_ATTR = 'data-michael-bili-key';
+  const ROW_ATTR = 'data-michael-bili-row';
+  const BACKFILL_ATTR = 'data-michael-bili-backfill';
   const AUTO_MENU_DATA_KEY = 'michaelBiliAutoMenu';
 
   const AD_DOMAIN_PATTERNS = [
@@ -73,15 +75,16 @@
   ]);
 
   // Preferred dislike option labels in priority order (lower index = higher priority).
+  // Place specific content-level dislike labels before generic "不想看" so uploader-block options never win.
   const DISLIKE_PREFERRED_LABELS = [
     '不想看该内容',
     '不想看此内容',
     '不想看这个内容',
     '不想看此类内容',
     '不想看此广告',
-    '不想看',
     '内容不感兴趣',
     '不感兴趣',
+    '不想看',
     '重复推荐',
     '屏蔽此广告',
     '隐藏此内容',
@@ -108,6 +111,9 @@
     '稍后再看',
     '关注',
     '登录',
+    '此up',
+    'up主',
+    '此作者',
     'feedback',
     'report',
     'complain',
@@ -135,6 +141,10 @@
     '.bili-video-card__no-interest',
     '.video-page-card-small .title',
     '.video-page-card-small .upname',
+    '.video-page-operator-card-small .title',
+    '.video-page-operator-card-small .upname',
+    '.video-page-game-card-small .title',
+    '.video-page-game-card-small .upname',
     '.bili-dyn-content',
     '.bili-dyn-item__author',
     '.bili-rich-text',
@@ -146,6 +156,30 @@
     'form',
     '[role="dialog"]',
     '[role="alertdialog"]',
+  ].join(', ');
+
+  // High-frequency non-ad subtrees (player timers, danmaku, comments, live chat) to ignore in MutationObserver.
+  const IGNORED_MUTATION_ANCESTOR_SELECTOR = [
+    POPOVER_SELECTOR,
+    '#bilibili-player',
+    '.bpx-player-container',
+    '.bpx-player-dm-wrap',
+    '.bilibili-player',
+    '#commentapp',
+    '.bili-comment',
+    '.reply-list',
+    '.comment-list',
+    '.chat-history-list',
+    '#chat-items',
+  ].join(', ');
+
+  const DYN_AD_TAG_SELECTOR = [
+    '.bili-dyn-item__tag',
+    '[class^="ad-tag" i]',
+    '[class*=" ad-tag" i]',
+    '[class*="-ad-tag" i]',
+    '[class*="_ad-tag" i]',
+    '[class*="official" i]',
   ].join(', ');
 
   const STRUCTURAL_ROOT_TAGS = new Set(['HTML', 'BODY', 'MAIN', 'NAV', 'HEADER', 'FOOTER']);
@@ -265,8 +299,10 @@
     if (!el || typeof el.querySelectorAll !== 'function') return false;
     const nodes = el.querySelectorAll('a[href], a[data-target-url], [data-target-url], iframe[src]');
     for (const node of nodes) {
-      // Do not classify a normal dynamic post solely because user text links to something in comments.
-      if (node.closest('.bili-dyn-content, .reply-list, .comment-list')) continue;
+      // Do not classify a normal dynamic post solely because user text or attached cards link out.
+      if (node.closest('.bili-dyn-content, .bili-dyn-card-common, .bili-rich-text, .reply-list, .comment-list')) {
+        continue;
+      }
       const href = node.getAttribute('href') || '';
       const targetUrl = node.getAttribute('data-target-url') || '';
       const src = node.getAttribute('src') || '';
@@ -320,17 +356,20 @@
     //    - Normal videos put duration in `.bili-video-card__stats__duration` and stats icons inside `.bili-video-card__stats--left`.
     //    - Ad / Game-Ad cards put `<span class="bili-video-card__stats--text">广告</span>` directly under `.bili-video-card__stats`.
     //    - Creative-Ad cards (`card_type === 82`) put rocket icon `.bili-video-card__stats--icon` directly under `.bili-video-card__stats`.
+    //    Check cheap class/text/duration predicates BEFORE calling getComputedStyle so normal cards incur 0 style lookups.
     const statsBar = card.querySelector('.bili-video-card__stats');
-    if (statsBar && !isElementHiddenInsideCard(statsBar, card)) {
+    if (statsBar) {
       for (const child of statsBar.children) {
-        if (isElementHiddenInsideCard(child, card)) continue;
-        const cls = typeof child.className === 'string' ? child.className : child.getAttribute('class') || '';
+        const cls =
+          typeof child.className === 'string' ? child.className : child.getAttribute('class') || '';
         if (cls.includes('bili-video-card__stats--text') && isAdLabelText(child.textContent)) {
-          return { rule: `stats-badge(${normalizeLabel(child.textContent)})` };
+          if (!isElementHiddenInsideCard(child, card)) {
+            return { rule: `stats-badge(${normalizeLabel(child.textContent)})` };
+          }
         }
         if (cls.includes('bili-video-card__stats--icon')) {
           const hasDuration = Boolean(statsBar.querySelector('.bili-video-card__stats__duration'));
-          if (!hasDuration) {
+          if (!hasDuration && !isElementHiddenInsideCard(child, card)) {
             return { rule: 'stats-icon(creative-ad-rocket)' };
           }
         }
@@ -356,18 +395,17 @@
 
     // 6. Dynamic feed (t.bilibili.com) explicit ad tag
     if (card.classList.contains('bili-dyn-item')) {
-      const dynTags = card.querySelectorAll('.bili-dyn-item__tag, [class*="ad-tag" i], [class*="official" i]');
+      const dynTags = card.querySelectorAll(DYN_AD_TAG_SELECTOR);
       for (const tag of dynTags) {
+        if (!isAdLabelText(tag.textContent)) continue;
         if (tag.closest(EXCLUDED_BADGE_ANCESTOR_SELECTOR)) continue;
         if (isElementHiddenInsideCard(tag, card)) continue;
-        if (isAdLabelText(tag.textContent)) {
-          return { rule: `dyn-tag(${normalizeLabel(tag.textContent)})` };
-        }
+        return { rule: `dyn-tag(${normalizeLabel(tag.textContent)})` };
       }
     }
 
-    // 7. Heuristic fallback: exact "广告" / "创作推广" / "商业推广" badge inside card stats or info-bottom
-    //    (strictly excluding video title and UP nickname).
+    // 7. Heuristic fallback: exact "广告" / "创作推广" / "商业推广" badge inside card stats or info-bottom.
+    //    Check cheap string/class filters FIRST so normal cards incur ZERO getComputedStyle() calls.
     if (useHeuristics) {
       const badgeScopes = card.querySelectorAll(
         '.bili-video-card__info--bottom, .bili-video-card__mask, .video-page-card-small .info, .video-page-operator-card-small .info, .video-page-game-card-small .info'
@@ -375,24 +413,28 @@
       for (const scope of badgeScopes) {
         const leaves = scope.querySelectorAll('span, div, i, em, b, a, svg, img');
         for (const el of leaves) {
-          if (el.closest(EXCLUDED_BADGE_ANCESTOR_SELECTOR)) continue;
-          if (isElementHiddenInsideCard(el, card)) continue;
-
           if (el.tagName === 'IMG' || el.tagName === 'SVG') {
-            const altTitle = el.getAttribute('alt') || el.getAttribute('title') || el.getAttribute('aria-label') || '';
+            const altTitle =
+              el.getAttribute('alt') || el.getAttribute('title') || el.getAttribute('aria-label') || '';
             const cls = typeof el.className === 'string' ? el.className : el.getAttribute('class') || '';
-            if (isAdLabelText(altTitle) || /(?:^|[-_\s])(ad-img|creative-ad|ad-icon)(?:$|[-_\s])/i.test(cls)) {
-              return { rule: `heuristic(icon:${normalizeLabel(altTitle) || 'ad'})` };
+            if (
+              !isAdLabelText(altTitle) &&
+              !/(?:^|[-_\s])(ad-img|creative-ad|ad-icon)(?:$|[-_\s])/i.test(cls)
+            ) {
+              continue;
             }
-            continue;
+            if (el.closest(EXCLUDED_BADGE_ANCESTOR_SELECTOR)) continue;
+            if (isElementHiddenInsideCard(el, card)) continue;
+            return { rule: `heuristic(icon:${normalizeLabel(altTitle) || 'ad'})` };
           }
 
           const raw = el.textContent || '';
           if (raw.length === 0 || raw.length > 14) continue;
           if (!isLeafBadgeElement(el)) continue;
-          if (isAdLabelText(raw)) {
-            return { rule: `heuristic(badge:${normalizeLabel(raw)})` };
-          }
+          if (!isAdLabelText(raw)) continue;
+          if (el.closest(EXCLUDED_BADGE_ANCESTOR_SELECTOR)) continue;
+          if (isElementHiddenInsideCard(el, card)) continue;
+          return { rule: `heuristic(badge:${normalizeLabel(raw)})` };
         }
       }
     }
@@ -419,8 +461,182 @@
       ) {
         return biliFeedCard;
       }
+      // Search pages (search.bilibili.com) wrap each .bili-video-card in a single-card .col_* flex column.
+      const parent = card.parentElement;
+      if (
+        parent &&
+        !isStructuralRoot(parent) &&
+        parent.matches('[class^="col_"], [class*=" col_"]') &&
+        parent.parentElement &&
+        parent.parentElement.matches('.video-list, .row') &&
+        parent.querySelectorAll('.bili-video-card').length === 1
+      ) {
+        return parent;
+      }
     }
     return card;
+  }
+
+  function isHeroSpanGridItem(el, cs) {
+    if (!el || el.nodeType !== 1) return false;
+    if (el.matches('.recommended-swipe, .home-resource-slot')) return true;
+    if (!cs) return false;
+    const gr = `${cs.gridRowStart || ''}/${cs.gridRowEnd || ''}`;
+    const gc = `${cs.gridColumnStart || ''}/${cs.gridColumnEnd || ''}`;
+    return /(?:^1\/3$|span\s*2)/i.test(gr) && /(?:^1\/3$|span\s*2)/i.test(gc);
+  }
+
+  function getGridColumnCount(container) {
+    if (container && typeof root.getComputedStyle === 'function') {
+      try {
+        const raw = (root.getComputedStyle(container).gridTemplateColumns || '').trim();
+        if (raw && raw !== 'none') {
+          const tracks = raw.split(/\s+/).filter(Boolean);
+          if (tracks.length >= 2 && tracks.every((t) => /^\d/.test(t))) {
+            return tracks.length;
+          }
+        }
+      } catch {
+        // Fall through to viewport width heuristic.
+      }
+    }
+    return (root.innerWidth || 1440) >= 1400 ? 5 : 4;
+  }
+
+  function getGridItemColSpan(cs, cols) {
+    if (!cs) return 1;
+    const start = String(cs.gridColumnStart || '').trim();
+    const end = String(cs.gridColumnEnd || '').trim();
+    const spanMatch = start.match(/^span\s+(\d+)$/i) || end.match(/^span\s+(\d+)$/i);
+    if (spanMatch) {
+      return Math.max(1, Math.min(cols, Number(spanMatch[1]) || 1));
+    }
+    const sNum = Number(start);
+    const eNum = Number(end);
+    if (Number.isInteger(sNum) && Number.isInteger(eNum) && eNum > sNum) {
+      return Math.max(1, Math.min(cols, eNum - sNum));
+    }
+    return 1;
+  }
+
+  /**
+   * Re-assign row spacing attributes on Bilibili's homepage floor-aside grid based on VISIBLE
+   * slot indices instead of raw DOM :nth-of-type indices, and promote spare head-batch `.feed-card`
+   * items when hidden ads would otherwise leave Bilibili's `:nth-of-type(n+9/n+12)` rules hiding
+   * valid "换一换" cards.
+   */
+  function syncFloorAsideGridLayout(doc) {
+    if (!doc || typeof doc.querySelectorAll !== 'function') return;
+    const containers = doc.querySelectorAll('.recommended-container_floor-aside .container');
+    for (const container of containers) {
+      const cols = getGridColumnCount(container);
+      const children = Array.from(container.children);
+      let hasHeroSpan = false;
+      let hasFloorCard = false;
+      let hiddenHeadFeedCount = 0;
+
+      for (const child of children) {
+        let cs = null;
+        if (typeof root.getComputedStyle === 'function') {
+          try {
+            cs = root.getComputedStyle(child);
+          } catch {
+            cs = null;
+          }
+        }
+        const hiddenByExt = child.getAttribute(HIDDEN_ATTR) === '1';
+        const hiddenByCss = Boolean(child.hidden || (cs && cs.display === 'none'));
+        const outOfFlow = Boolean(cs && (cs.position === 'absolute' || cs.position === 'fixed'));
+
+        if (!hasHeroSpan && !hiddenByExt && !hiddenByCss && !outOfFlow && isHeroSpanGridItem(child, cs)) {
+          hasHeroSpan = true;
+        }
+        if (child.classList.contains('floor-single-card') && !hiddenByExt && !hiddenByCss) {
+          hasFloorCard = true;
+        }
+        if (child.classList.contains('feed-card') && hiddenByExt) {
+          hiddenHeadFeedCount += 1;
+        }
+      }
+
+      // When ads are hidden in the head-batch .feed-card items, unhide spare .feed-card items
+      // (normally hidden by Bilibili's .feed-card:nth-of-type(n+9/n+12)) so Rows 1-3 stay filled
+      // with refreshable "换一换" cards and .floor-single-card stays anchored on the right edge.
+      const headFeedQuota = hasHeroSpan
+        ? Math.max(0, (cols - 2) * 2 + (hasFloorCard ? cols - 1 : cols))
+        : 0;
+      let keptFeedCount = 0;
+      for (const child of children) {
+        if (!child.classList.contains('feed-card')) {
+          if (child.hasAttribute(BACKFILL_ATTR)) child.removeAttribute(BACKFILL_ATTR);
+          continue;
+        }
+        if (child.getAttribute(HIDDEN_ATTR) === '1') {
+          if (child.hasAttribute(BACKFILL_ATTR)) child.removeAttribute(BACKFILL_ATTR);
+          continue;
+        }
+        keptFeedCount += 1;
+        const shouldBackfill = hiddenHeadFeedCount > 0 && headFeedQuota > 0 && keptFeedCount <= headFeedQuota;
+        if (shouldBackfill) {
+          if (child.getAttribute(BACKFILL_ATTR) !== '1') {
+            child.setAttribute(BACKFILL_ATTR, '1');
+          }
+        } else if (child.hasAttribute(BACKFILL_ATTR)) {
+          child.removeAttribute(BACKFILL_ATTR);
+        }
+      }
+
+      const visibleEntries = [];
+      let detectedHero = false;
+
+      for (const child of children) {
+        let cs = null;
+        if (typeof root.getComputedStyle === 'function') {
+          try {
+            cs = root.getComputedStyle(child);
+          } catch {
+            cs = null;
+          }
+        }
+        const hiddenByExt = child.getAttribute(HIDDEN_ATTR) === '1';
+        const backfilled = child.getAttribute(BACKFILL_ATTR) === '1';
+        const hiddenByCss = !backfilled && Boolean(child.hidden || (cs && cs.display === 'none'));
+        const outOfFlow = Boolean(cs && (cs.position === 'absolute' || cs.position === 'fixed'));
+
+        if (hiddenByExt || hiddenByCss || outOfFlow) {
+          if (child.hasAttribute(ROW_ATTR)) child.removeAttribute(ROW_ATTR);
+          continue;
+        }
+
+        if (!detectedHero && isHeroSpanGridItem(child, cs)) {
+          detectedHero = true;
+          if (child.hasAttribute(ROW_ATTR)) child.removeAttribute(ROW_ATTR);
+          continue;
+        }
+
+        visibleEntries.push({ el: child, colSpan: getGridItemColSpan(cs, cols) });
+      }
+
+      // Alongside the 2x2 hero carousel, Row 1 & Row 2 hold (cols - 2) * 2 slots (margin-top: 0),
+      // Row 3 holds `cols` slots (margin-top: 40px), and Row 4+ hold the rest (24px / 22px).
+      const topSlots = detectedHero ? Math.max(0, (cols - 2) * 2) : cols * 2;
+      const row3End = topSlots + cols;
+      let slotCursor = 0;
+
+      for (const entry of visibleEntries) {
+        const desiredRow = !detectedHero
+          ? 'top'
+          : slotCursor < topSlots
+            ? 'top'
+            : slotCursor < row3End
+              ? 'row3'
+              : 'rest';
+        if (entry.el.getAttribute(ROW_ATTR) !== desiredRow) {
+          entry.el.setAttribute(ROW_ATTR, desiredRow);
+        }
+        slotCursor += entry.colSpan;
+      }
+    }
   }
 
   function isSafeMenuControl(el) {
@@ -544,7 +760,12 @@
     }
     const id = scope.id || (container && container.id) || '';
     const head = normalizeButtonText(scope.textContent).slice(0, 48);
-    return `fallback:${rule}|${id}|${head}`;
+    if (id || head) {
+      return `fallback:${rule}|${id}|${head}`;
+    }
+    const parent = container && container.parentElement;
+    const siblingIdx = parent ? Array.prototype.indexOf.call(parent.children, container) : -1;
+    return `fallback:${rule}|idx:${siblingIdx}`;
   }
 
   function extractCardPreview(el) {
@@ -596,34 +817,60 @@
       }
     `;
 
+    const floorAsideLayoutRules =
+      options.cleanFeedGridAds !== false
+        ? `
+      /* Neutralize Bilibili's DOM-index :nth-of-type / :first-of-type margin-top rules on the
+         homepage floor-aside grid so reflowed cards never inherit a mismatched row's margin-top. */
+      .recommended-container_floor-aside .container > .feed-card[${BACKFILL_ATTR}="1"]:not([${HIDDEN_ATTR}="1"]) {
+        display: block !important;
+      }
+      .recommended-container_floor-aside .container > *:not([${ROW_ATTR}]) {
+        margin-top: 0 !important;
+      }
+      .recommended-container_floor-aside .container > [${ROW_ATTR}="top"] {
+        margin-top: 0 !important;
+      }
+      .recommended-container_floor-aside .container > [${ROW_ATTR}="row3"] {
+        margin-top: 40px !important;
+      }
+      .recommended-container_floor-aside .container > [${ROW_ATTR}="rest"] {
+        margin-top: 40px !important;
+      }
+      .recommended-container_floor-aside .container.is-version8 > [${ROW_ATTR}="rest"] {
+        margin-top: 24px !important;
+      }
+      @media (max-width: 1399.9px) {
+        .recommended-container_floor-aside .container.is-version8 > [${ROW_ATTR}="rest"] {
+          margin-top: 22px !important;
+        }
+      }
+    `
+        : '';
+
     const staticSelectors = [];
     if (options.cleanPageBannerAndSidebarAds !== false) {
       staticSelectors.push(...PAGE_BANNER_SIDEBAR_AD_SELECTORS);
     }
 
     if (options.cleanFeedGridAds !== false && options.mode !== 'dislike_and_hide') {
+      const cardShells =
+        ':is(.feed-card, .bili-feed-card, .bili-video-card, .video-list > [class^="col_"], .video-list > [class*=" col_"])';
       staticSelectors.push(
-        '.feed-card:has(.bili-video-card__info--ad)',
-        '.feed-card:has(.bili-video-card__info--creative-ad)',
-        '.feed-card:has(.bili-video-card__info--rcmd-text)',
-        '.feed-card:has(.bili-video-card__stats > .bili-video-card__stats--icon)',
-        '.feed-card:has(div.bili-video-card__image--link)',
-        '.feed-card:has([data-is-ad="true"])',
-        '.bili-video-card:has(.bili-video-card__info--ad)',
-        '.bili-video-card:has(.bili-video-card__info--creative-ad)',
-        '.bili-video-card:has(.bili-video-card__info--rcmd-text)',
-        '.bili-video-card:has(.bili-video-card__stats > .bili-video-card__stats--icon)',
-        '.bili-video-card:has(div.bili-video-card__image--link)',
+        `${cardShells}:has(.bili-video-card__info--ad, .bili-video-card__info--creative-ad, .bili-video-card__info--rcmd-text, [data-is-ad="true"])`,
+        `${cardShells}:has(.bili-video-card__stats:not(:has(.bili-video-card__stats__duration)) > .bili-video-card__stats--icon)`,
+        `${cardShells}:has(div.bili-video-card__image--link:has(.bili-video-card__stats > .bili-video-card__stats--text))`,
         '.bili-video-card[data-is-ad="true"]'
       );
     }
 
     if (staticSelectors.length === 0) {
-      return baseRules;
+      return `${baseRules}${floorAsideLayoutRules}`;
     }
 
     return `
       ${baseRules}
+      ${floorAsideLayoutRules}
       ${staticSelectors.join(',\n')} {
         display: none !important;
         visibility: hidden !important;
@@ -653,6 +900,7 @@
     let activeQueueGeneration = 0;
     let observer = null;
     let scanTimer = null;
+    let resizeTimer = null;
     let countedKeys = new Set();
     let queuedOrDislikedKeys = new Set();
     let dislikeQueue = [];
@@ -732,10 +980,12 @@
       const doc = root.document;
       if (!doc) return;
       const nodes = doc.querySelectorAll(
-        `[${HIDDEN_ATTR}], [${PENDING_ATTR}], [${DISLIKED_ATTR}], [${RULE_ATTR}], [${KEY_ATTR}]`
+        `[${HIDDEN_ATTR}], [${PENDING_ATTR}], [${DISLIKED_ATTR}], [${RULE_ATTR}], [${KEY_ATTR}], [${ROW_ATTR}], [${BACKFILL_ATTR}]`
       );
       for (const el of nodes) {
         unmarkElement(el);
+        if (el.hasAttribute(ROW_ATTR)) el.removeAttribute(ROW_ATTR);
+        if (el.hasAttribute(BACKFILL_ATTR)) el.removeAttribute(BACKFILL_ATTR);
       }
     }
 
@@ -838,6 +1088,7 @@
         container.setAttribute(KEY_ATTR, stableKey);
         if (options.hideAfterDislike !== false) {
           hideContainer(container, rule, stableKey);
+          syncFloorAsideGridLayout(doc);
         }
         recordCleaned(container, rule, 'dislike', stableKey, preview);
         return;
@@ -848,6 +1099,7 @@
 
       if (!trigger) {
         hideContainer(container, rule, stableKey);
+        syncFloorAsideGridLayout(doc);
         recordCleaned(container, rule, 'hide-fallback', stableKey, preview);
         return;
       }
@@ -865,6 +1117,7 @@
       if (isUserHoveringAnotherMenu(doc, trigger)) {
         // Still busy with user's manual menu; silently hide to avoid interfering with user.
         hideContainer(container, rule, stableKey);
+        syncFloorAsideGridLayout(doc);
         recordCleaned(container, rule, 'hide-fallback', stableKey, preview);
         return;
       }
@@ -940,11 +1193,13 @@
         container.setAttribute(KEY_ATTR, stableKey);
         if (options.hideAfterDislike !== false) {
           hideContainer(container, rule, stableKey);
+          syncFloorAsideGridLayout(doc);
         }
         recordCleaned(container, rule, 'dislike', stableKey, preview);
       } else {
         // If no dislike menu/option appeared, reliably fall back to hiding the ad card.
         hideContainer(container, rule, stableKey);
+        syncFloorAsideGridLayout(doc);
         recordCleaned(container, rule, 'hide-fallback', stableKey, preview);
       }
     }
@@ -972,7 +1227,8 @@
       const mode = options.mode || 'hide';
       const preview = extractCardPreview(videoCard || container);
 
-      // Fast path: already processed with the exact same card identity.
+      // Fast path: already hidden with the exact same card identity.
+      // Still re-record stats if countedKeys was cleared (e.g. after SPA onNavigate()).
       if (
         mode === 'hide' &&
         container.getAttribute(HIDDEN_ATTR) === '1' &&
@@ -980,6 +1236,9 @@
       ) {
         if (container.getAttribute(RULE_ATTR) !== rule) {
           container.setAttribute(RULE_ATTR, rule);
+        }
+        if (!countedKeys.has(stableKey)) {
+          return recordCleaned(container, rule, 'hide', stableKey, preview);
         }
         return false;
       }
@@ -1099,13 +1358,27 @@
 
       // Stateless reconciliation: unhide any previously marked element that is no longer an ad
       // (protects normal videos patched in-place when clicking Bilibili's "换一换" refresh button).
+      // Preserve cards already natively disliked (Bilibili sets v-show="!isNoInterest" on .bili-video-card__info,
+      // hiding the info-area ad badge while the same ad card remains in its disliked state).
       const previouslyMarked = doc.querySelectorAll(
         `[${HIDDEN_ATTR}], [${PENDING_ATTR}], [${DISLIKED_ATTR}]`
       );
       for (const el of previouslyMarked) {
-        if (!topLevel.has(el)) {
-          unmarkElement(el);
+        if (topLevel.has(el)) continue;
+        if (el.getAttribute(DISLIKED_ATTR) === '1') {
+          const vc = el.matches('.bili-video-card') ? el : el.querySelector('.bili-video-card');
+          const savedRule = el.getAttribute(RULE_ATTR) || '';
+          const savedKey = el.getAttribute(KEY_ATTR) || '';
+          if (
+            vc &&
+            savedKey &&
+            isCardAlreadyDislikedInNativeUi(vc) &&
+            getCardStableKey(el, vc, savedRule) === savedKey
+          ) {
+            continue;
+          }
         }
+        unmarkElement(el);
       }
 
       let newlyQueuedOrCleaned = 0;
@@ -1113,6 +1386,10 @@
         if (applyActionToTarget(container, info.videoCard, info.rule)) {
           newlyQueuedOrCleaned += 1;
         }
+      }
+
+      if (options.cleanFeedGridAds !== false) {
+        syncFloorAsideGridLayout(doc);
       }
 
       if (trigger === 'init' || trigger === 'manual' || trigger === 'navigate') {
@@ -1138,6 +1415,16 @@
       scan('load');
     }
 
+    function handleWindowResize() {
+      if (!running || resizeTimer !== null) return;
+      resizeTimer = setTimeout(() => {
+        resizeTimer = null;
+        if (running && options.cleanFeedGridAds !== false && root.document) {
+          syncFloorAsideGridLayout(root.document);
+        }
+      }, 60);
+    }
+
     function start(initialOptions) {
       options = { ...options, ...(initialOptions || {}) };
       running = true;
@@ -1152,18 +1439,21 @@
       }
       if (typeof root.addEventListener === 'function') {
         root.addEventListener('load', handleWindowLoad, { once: true });
+        root.addEventListener('resize', handleWindowResize);
       }
 
       if (!observer && typeof MutationObserver === 'function' && doc && doc.documentElement) {
         observer = new MutationObserver((mutations) => {
           let relevant = false;
           for (const m of mutations) {
-            if (m.target && m.target.id === STYLE_ID) continue;
-            // Ignore popover mount/unmount mutations caused by our own auto-dislike interaction.
+            const target = m.target;
+            if (target && target.id === STYLE_ID) continue;
+            // Ignore high-frequency non-ad subtrees (auto-dislike popovers, video player, danmaku, comments, chat).
             if (
-              m.target &&
-              m.target.closest &&
-              m.target.closest(POPOVER_SELECTOR)
+              target &&
+              target.nodeType === 1 &&
+              target.closest &&
+              target.closest(IGNORED_MUTATION_ANCESTOR_SELECTOR)
             ) {
               continue;
             }
@@ -1173,7 +1463,7 @@
                   if (
                     node.nodeType === 1 &&
                     node.id !== STYLE_ID &&
-                    !(node.matches && node.matches(POPOVER_SELECTOR))
+                    !(node.matches && node.matches(IGNORED_MUTATION_ANCESTOR_SELECTOR))
                   ) {
                     relevant = true;
                     break;
@@ -1185,14 +1475,14 @@
                   if (
                     node.nodeType === 1 &&
                     node.id !== STYLE_ID &&
-                    !(node.matches && node.matches(POPOVER_SELECTOR))
+                    !(node.matches && node.matches(IGNORED_MUTATION_ANCESTOR_SELECTOR))
                   ) {
                     relevant = true;
                     break;
                   }
                 }
               }
-            } else if (m.type === 'characterData' || m.type === 'attributes') {
+            } else if (m.type === 'attributes') {
               relevant = true;
             }
             if (relevant) break;
@@ -1204,7 +1494,6 @@
         observer.observe(doc.documentElement, {
           childList: true,
           subtree: true,
-          characterData: true,
           attributes: true,
           attributeFilter: ['href', 'data-target-url', 'data-mod', 'data-is-ad', 'data-ad'],
         });
@@ -1224,6 +1513,11 @@
         scanTimer = null;
       }
 
+      if (resizeTimer !== null) {
+        clearTimeout(resizeTimer);
+        resizeTimer = null;
+      }
+
       if (observer) {
         observer.disconnect();
         observer = null;
@@ -1235,6 +1529,7 @@
       }
       if (typeof root.removeEventListener === 'function') {
         root.removeEventListener('load', handleWindowLoad);
+        root.removeEventListener('resize', handleWindowResize);
       }
 
       removeStyle();
@@ -1314,14 +1609,18 @@
     PENDING_ATTR,
     DISLIKED_ATTR,
     RULE_ATTR,
+    ROW_ATTR,
+    BACKFILL_ATTR,
     AD_DOMAIN_PATTERNS,
     AD_BADGE_LABELS,
     DISLIKE_PREFERRED_LABELS,
     createBilibiliAdCleaner,
     classifyVideoCard,
     resolveCardContainer,
+    syncFloorAsideGridLayout,
     findDislikeTrigger,
     findDislikeOptionInPopover,
+    scoreDislikeOptionText,
     matchesAdDomain,
     extractCardPreview,
     buildStylesheetText,

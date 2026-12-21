@@ -3,7 +3,7 @@
 
   const ns = (root.MichaelExt = root.MichaelExt || {});
 
-  ns.VERSION = '1.3.0';
+  ns.VERSION = '1.3.1';
   ns.STORAGE_KEY = 'michael_ext_config_v1';
 
   /**
@@ -73,8 +73,17 @@
       name: 'Bilibili Inline Ad Cleaner',
       shortName: 'B站去广告',
       siteLabel: 'bilibili.com',
-      urlPatterns: ['*://bilibili.com/*', '*://*.bilibili.com/*'],
-      hostMatcher: (hostname) => hostname === 'bilibili.com' || hostname.endsWith('.bilibili.com'),
+      urlPatterns: [
+        '*://bilibili.com/*',
+        '*://www.bilibili.com/*',
+        '*://search.bilibili.com/*',
+        '*://t.bilibili.com/*',
+      ],
+      hostMatcher: (hostname) =>
+        hostname === 'bilibili.com' ||
+        hostname === 'www.bilibili.com' ||
+        hostname === 'search.bilibili.com' ||
+        hostname === 't.bilibili.com',
       defaultEnabled: true,
       defaultOptions: {
         mode: 'hide', // 'hide' | 'dislike_and_hide' | 'remove'

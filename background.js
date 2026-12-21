@@ -199,9 +199,16 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       const key = String(tab.id);
       try {
         if (message.muted) {
-          await chrome.tabs.update(tab.id, { muted: true });
-          mutedTabsCache[key] = true;
-          await persistMutedTabs();
+          const alreadyMuted = Boolean(tab.mutedInfo && tab.mutedInfo.muted);
+          const mutedByExt = Boolean(tab.mutedInfo && tab.mutedInfo.reason === 'extension');
+          if (!alreadyMuted) {
+            await chrome.tabs.update(tab.id, { muted: true });
+            mutedTabsCache[key] = true;
+            await persistMutedTabs();
+          } else if (mutedByExt && !mutedTabsCache[key]) {
+            mutedTabsCache[key] = true;
+            await persistMutedTabs();
+          }
         } else if (mutedTabsCache[key]) {
           delete mutedTabsCache[key];
           await persistMutedTabs();

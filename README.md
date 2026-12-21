@@ -44,12 +44,13 @@
 
 ### 4. Bilibili Inline Ad Cleaner (`bilibili-ad-cleaner`)
 
-- **Target sites**: `bilibili.com` and subdomains (`www.bilibili.com` home recommendation grid, video detail pages, `search.bilibili.com`, `t.bilibili.com`).
+- **Target sites**: `bilibili.com`, `www.bilibili.com` (home recommendation grid, video detail pages, channel pages), `search.bilibili.com`, and `t.bilibili.com` (deliberately excludes `live.bilibili.com`, `passport.bilibili.com`, and `member.bilibili.com`).
 - **Detection**:
   1. **Grid & feed ad cards**: Detects standard grid ads (`.bili-video-card__stats > .bili-video-card__stats--text` `"广告"`), rocket-icon creative ads (`.bili-video-card__stats > .bili-video-card__stats--icon` + `.bili-video-card__info--rcmd-text`), mini-program/game ads (`div.bili-video-card__image--link`), legacy `.bili-video-card__info--ad` markers, `data-mod="extension"` ad slots, and strict `cm.bilibili.com` / `ad.bilibili.com` links, while excluding video titles and uploader names.
   2. **Sidebar, banner & floating ads**: Cleans video-page sidebar ad modules (`.ad-report`, `.video-card-ad-small`, `.slide-ad-exp`, `.ad-floor-exp`), corroborated `.vcd` banners, dynamic feed ads, and floating palette ad widgets.
-- **Anti-adblock & refresh safety**:
-  - Default `hide` mode hides outer `.feed-card` containers (letting CSS Grid reflow seamlessly without blank gaps) and never sets `display: none` directly on `a[href*="cm.bilibili.com"]`, avoiding Bilibili's `isAdBlockExtensionExist` bait check.
+- **Anti-adblock, grid alignment & refresh safety**:
+  - Default `hide` mode hides outer `.feed-card` / `.bili-feed-card` / search `.col_*` containers (never targeting `a[href*="cm.bilibili.com"]` directly, avoiding Bilibili's `isAdBlockExtensionExist` bait check).
+  - Overrides Bilibili's DOM-index `:nth-of-type` / `:first-of-type` `margin-top` rules on `.recommended-container_floor-aside .container` with visible-slot row tracking (`data-michael-bili-row`, synced on scan and window resize) so reflowed cards never inherit a mismatched row's 40px / 24px / 22px offset.
   - Stateless reconciliation automatically unhides `.feed-card` slots patched in-place with normal videos when clicking Bilibili's "换一换" refresh button.
   - Also supports `dislike_and_hide` mode (serialized hover on `.bili-video-card__wrap` -> hover/open `⋮` `.bili-video-card__info--no-interest` popover -> click safe `"不想看该内容"` / `"不感兴趣"` feedback -> hide card) and `remove` mode.
 
