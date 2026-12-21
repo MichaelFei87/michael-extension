@@ -367,7 +367,7 @@
           showToast(`扫描完成 · 共 ${currentStats.totalCount || 0} 条`);
         }
       } catch {
-        showToast('请先刷新贴吧页面');
+        showToast('请先刷新当前页面');
       } finally {
         renderStatus();
       }

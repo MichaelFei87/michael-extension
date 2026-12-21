@@ -167,6 +167,302 @@ const TIEBA_FIXTURE_HTML = `<!doctype html>
 </body>
 </html>`;
 
+const WEIBO_FIXTURE_HTML = `<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>微博 - 随时随地发现新鲜事 (测试仿真页面)</title>
+  <style>
+    body { font-family: sans-serif; margin: 0; padding: 16px; background: #f2f2f5; }
+    .wbpro-scroller-item { margin-bottom: 10px; }
+    article.woo-panel-main { background: #fff; border-radius: 10px; padding: 14px; min-height: 120px; }
+    .card-wrap { background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 10px; }
+    .wbpro-side { background: #fff; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <nav role="navigation">
+    <a href="/" title="首页">首页</a>
+    <a href="/hot">推荐</a>
+    <a href="/u/99887766"><img alt="profile" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" /></a>
+  </nav>
+
+  <main id="app">
+    <div id="homeWrap">
+      <!-- Standalone commercial feed banner -->
+      <div id="wb-ad-home-banner">
+        <div class="woo-picture-main">
+          <img src="https://kadmimage.biz.weibo.com/banner-promo.jpg" alt="commercial" width="600" height="80" />
+        </div>
+      </div>
+
+      <!-- Standalone TipsAd banner -->
+      <div class="TipsAd_wrap_abc" id="wb-ad-tips">顶部商业推广横幅</div>
+
+      <!-- New Weibo Vue 3 Virtual Scroller -->
+      <div id="scroller" class="vue-recycle-scroller ready direction-vertical">
+        <div class="vue-recycle-scroller__item-wrapper">
+          <!-- 1. Normal Followed Post (Screenshot #2 reproduction: -江琪- with dropdown chevron and 专属 video ribbon) -->
+          <div class="vue-recycle-scroller__item-view">
+            <div class="wbpro-scroller-item" id="wb-slot-normal-1">
+              <article class="woo-panel-main" mid="5100000001" id="wb-normal-followed">
+                <div class="Feed_body_abc">
+                  <header>
+                    <a href="/u/1301110787" usercard="1301110787" class="_name_123"><span>-江琪-</span></a>
+                    <div class="head-info_info_123">
+                      <a class="_time_123" href="/1301110787/NormalPost1">5小时前</a>
+                      <span class="_source_123">来自 微博视频号</span>
+                    </div>
+                    <button class="woo-font--angleDown" aria-label="更多">⌄</button>
+                  </header>
+                  <div class="wbpro-feed-content">
+                    <span>12月21日午评</span>
+                    <div class="video-box"><span>专属</span><span>18:21</span></div>
+                  </div>
+                  <footer><span>转发</span><span>11</span><span>31</span></footer>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- 2. EXACT SCREENSHOT #1 REPRODUCTION: LadySweets / [荐读] / +关注 / × -->
+          <div class="vue-recycle-scroller__item-view">
+            <div class="wbpro-scroller-item" id="wb-slot-jiandu">
+              <article class="woo-panel-main" mid="5100000002" id="wb-ad-screenshot-jiandu">
+                <div class="Feed_body_abc">
+                  <header>
+                    <div class="head-left">
+                      <a href="/u/220001" usercard="220001" class="_name_123"><span>LadySweets</span></a>
+                      <a href="https://huati.weibo.com/k/时光代理人" class="superText">时光代理人超话</a>
+                    </div>
+                    <div class="head-right">
+                      <button type="button" class="follow-btn" id="jiandu-follow-btn">+关注</button>
+                      <i class="_cross_1v5ao_55 woo-font woo-font--cross" id="jiandu-close-x" title="不感兴趣">×</i>
+                    </div>
+                    <div class="head-info_info_123">
+                      <span class="head-info_tag_3iMJw">荐读</span>
+                      <a class="_time_123" href="/220001/JianDuPost1">12-19 18:54</a>
+                      <span class="_source_123">来自 微博仅供参考 已编辑</span>
+                    </div>
+                  </header>
+                  <div class="wbpro-feed-content">又是竹马又是天降，制作组让我嗑的太香了 #时光代理人超话#</div>
+                  <footer><span>2</span><span>10</span><span>95</span></footer>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- 3. Explicit data-adid metadata feed ad -->
+          <div class="vue-recycle-scroller__item-view">
+            <div class="wbpro-scroller-item" id="wb-slot-data-ad">
+              <article class="woo-panel-main" data-adid="ad_9991" mid="5100000003" id="wb-ad-metadata">
+                <header><a href="/u/330001">品牌官方</a></header>
+                <div class="wbpro-feed-content">限时优惠促销</div>
+              </article>
+            </div>
+          </div>
+
+          <!-- 4. Obfuscated image ad tag inside .wbpro-tag -->
+          <div class="vue-recycle-scroller__item-view">
+            <div class="wbpro-scroller-item" id="wb-slot-img-tag">
+              <article class="woo-panel-main" mid="5100000004" id="wb-ad-img-tag">
+                <header>
+                  <a href="/u/330002">某品牌</a>
+                  <span class="wbpro-tag"><img src="data:image/png;base64,iVBORw0KGgo=" alt="" /></span>
+                  <a class="_time_123" href="/330002/ImgAdPost">10分钟前</a>
+                </header>
+                <div class="wbpro-feed-content">图片混淆广告角标卡片</div>
+              </article>
+            </div>
+          </div>
+
+          <!-- 5. Top reason bar recommendation card ("为你推荐") -->
+          <div class="vue-recycle-scroller__item-view">
+            <div class="wbpro-scroller-item" id="wb-slot-title-rec">
+              <article class="woo-panel-main" mid="5100000005" id="wb-ad-title-rec">
+                <div class="Title_tit_999">热门内容 · 为你推荐</div>
+                <header>
+                  <a href="/u/330003">陌生博主A</a>
+                  <a class="_time_123" href="/330003/TitleRecPost">1小时前</a>
+                </header>
+                <div class="wbpro-feed-content">强行塞进关注流的推荐微博</div>
+              </article>
+            </div>
+          </div>
+
+          <!-- 6. Unbadged unfollowed injected recommendation in Following feed (+关注 + ×) -->
+          <div class="vue-recycle-scroller__item-view">
+            <div class="wbpro-scroller-item" id="wb-slot-unfollowed">
+              <article class="woo-panel-main" mid="5100000006" id="wb-ad-unfollowed-inject">
+                <header>
+                  <a href="/u/330004" usercard="330004">完全不想关注的账号</a>
+                  <button type="button" class="woo-button-main">+关注</button>
+                  <span class="_cross_abc">×</span>
+                  <a class="_time_123" href="/330004/Unfollowed1">20分钟前</a>
+                </header>
+                <div class="wbpro-feed-content">没有贴“荐读”标签但在关注页硬塞的未关注内容</div>
+              </article>
+            </div>
+          </div>
+
+          <!-- 7. Obfuscated class name badge ("广告") in header (heuristic check) -->
+          <div class="vue-recycle-scroller__item-view">
+            <div class="wbpro-scroller-item" id="wb-slot-obf-badge">
+              <article class="woo-panel-main" mid="5100000007" id="wb-ad-obf-badge">
+                <header>
+                  <a href="/u/330005">混淆类名推广主</a>
+                  <span class="_x9k2_11">广告</span>
+                  <a class="_time_123" href="/330005/ObfAd1">30分钟前</a>
+                </header>
+                <div class="wbpro-feed-content">更换随机类名后依然能识别</div>
+              </article>
+            </div>
+          </div>
+
+          <!-- 8. Inline non-article "你可能感兴趣的人" card inside #scroller -->
+          <div class="vue-recycle-scroller__item-view">
+            <div class="wbpro-scroller-item" id="wb-slot-inline-interest">
+              <div class="woo-panel-main" id="wb-ad-inline-interest">
+                <div>你可能感兴趣的人</div>
+                <div><span>推荐大V</span><button>+关注</button></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 9. Normal Followed Post mentioning "广告", "荐读", "推荐" in body & comments (MUST NOT be hidden!) -->
+          <div class="vue-recycle-scroller__item-view">
+            <div class="wbpro-scroller-item" id="wb-slot-normal-mentions">
+              <article class="woo-panel-main" mid="5100000009" id="wb-normal-mentions">
+                <header>
+                  <a href="/u/440001" usercard="440001" class="_name_123"><span>老朋友</span></a>
+                  <a class="_time_123" href="/440001/NormalMentions">1小时前</a>
+                </header>
+                <div class="wbpro-feed-content">
+                  微博现在的<span>荐读</span>和<span>广告</span>和<span>推荐</span>也太多了吧，烦死了！
+                </div>
+                <div class="wbpro-list">
+                  <div class="item1"><div class="con1"><div class="text"><span>广告</span></div></div></div>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- 10. Normal Followed Post whose author nickname is literally "荐读" (MUST NOT be hidden!) -->
+          <div class="vue-recycle-scroller__item-view">
+            <div class="wbpro-scroller-item" id="wb-slot-normal-author">
+              <article class="woo-panel-main" mid="5100000010" id="wb-normal-author-jiandu">
+                <header>
+                  <a href="/u/440002" usercard="440002" class="_name_123"><span>荐读</span></a>
+                  <a class="_time_123" href="/440002/NormalAuthor">2小时前</a>
+                </header>
+                <div class="wbpro-feed-content">关注的一个昵称就叫“荐读”的书评博主</div>
+              </article>
+            </div>
+          </div>
+
+          <!-- 11. Normal Followed Post reposting an unfollowed user's post (MUST NOT be hidden!) -->
+          <div class="vue-recycle-scroller__item-view">
+            <div class="wbpro-scroller-item" id="wb-slot-normal-repost">
+              <article class="woo-panel-main" mid="5100000011" id="wb-normal-repost">
+                <header>
+                  <a href="/u/440003" usercard="440003" class="_name_123"><span>关注的好友</span></a>
+                  <a class="_time_123" href="/440003/NormalRepost">3小时前</a>
+                </header>
+                <div class="wbpro-feed-content">转发收藏一下</div>
+                <div class="wbpro-feed-reText retweet">
+                  <a href="/u/550001">@原作者</a>
+                  <button>+关注</button>
+                  <span>这是原微博内容，提到荐读和广告</span>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- 12. Normal Followed Post with v-show="false" hidden +关注, sibling VideoTitle card, read-card class, & embedded data-ad -->
+          <div class="vue-recycle-scroller__item-view">
+            <div class="wbpro-scroller-item" id="wb-slot-normal-edge">
+              <article class="woo-panel-main read-card" mid="5100000012" id="wb-normal-edge">
+                <header>
+                  <a href="/u/440004" usercard="440004" class="_name_123"><span>财经博主</span></a>
+                  <button type="button" style="display: none">+关注</button>
+                  <a class="_time_123" href="/440004/NormalEdge">4小时前</a>
+                  <a href="https://finance.qq.com/a/20261221">腾讯财经原文</a>
+                </header>
+                <div class="wbpro-feed-content">
+                  正常分析文章
+                  <div data-ad="embedded-1" id="wb-embedded-ad-inside-normal">正文内嵌推广卡片</div>
+                </div>
+                <!-- Sibling video/media card below .wbpro-feed-content (MUST NOT hide parent post!) -->
+                <div class="VideoCard_wrap_99">
+                  <div class="VideoTitle_abc">为你推荐的2026年度书单</div>
+                  <span class="Video_tag_1">推荐</span>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- 13. Wrapped virtual scroller item (.wbpro-scroller-item > div > article) MUST still collapse to 1px -->
+          <div class="vue-recycle-scroller__item-view">
+            <div class="wbpro-scroller-item" id="wb-slot-wrapped-ad">
+              <div class="Feed_wrap_outer">
+                <article class="woo-panel-main" mid="5100000013" id="wb-ad-wrapped">
+                  <header>
+                    <a href="/u/330099">嵌套包装广告主</a>
+                    <span class="head-info_tag_wrap">荐读</span>
+                  </header>
+                  <div class="wbpro-feed-content">多层包装内的荐读卡片</div>
+                </article>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search page (s.weibo.com) cards -->
+      <div id="pl_feed_main">
+        <div class="card-wrap" action-type="feed_list_item" mid="5200000001" id="wb-search-ad">
+          <div class="card-feed">
+            <div class="content">
+              <div class="info"><a class="name">搜索广告主</a><span class="wbpro-tag">推广</span></div>
+              <p node-type="feed_list_content">搜索结果页广告</p>
+            </div>
+          </div>
+        </div>
+        <div class="card-wrap" action-type="feed_list_item" mid="5200000002" id="wb-search-normal">
+          <div class="card-feed">
+            <div class="content">
+              <div class="info"><a class="name">正常搜索博主</a><button action-type="userFollow">+关注</button></div>
+              <p node-type="feed_list_content">正常搜索结果，聊了聊广告行业</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar: Interested people + Hot Search (1 organic + 1 promoted) -->
+    <aside id="__sidebar">
+      <div class="wbpro-side" id="wb-aside-interested">
+        <div class="wbpro-side-tit">你可能感兴趣的人</div>
+        <div><a href="/u/770001">推荐账号</a><button>+关注</button></div>
+      </div>
+      <div class="wbpro-side hotBand" id="wb-aside-hotband">
+        <div class="wbpro-side-tit">微博热搜</div>
+        <div class="wbpro-side-panel" id="wb-hot-organic"><span class="rank">1</span><span>正常热门新闻</span></div>
+        <div class="wbpro-side-panel" id="wb-hot-promoted"><span class="rank">•</span><span>品牌推广热搜</span><span class="wbpro-tag">荐</span></div>
+      </div>
+    </aside>
+
+    <!-- Report dialog containing "广告" option (MUST NEVER be hidden!) -->
+    <div role="dialog" class="woo-dialog-main" id="wb-normal-report-dialog">
+      <article>
+        <header><span>举报原因</span></header>
+        <label><input type="radio" name="wb_reason" value="ad" /><span>广告</span></label>
+      </article>
+    </div>
+  </main>
+</body>
+</html>`;
+
 async function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
@@ -241,14 +537,19 @@ async function run() {
   const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'michael-ext-e2e-'));
   const debugPort = 9333 + Math.floor(Math.random() * 500);
 
-  // Start local fixture server
+  // Start local fixture server serving both Tieba and Weibo fixtures
   const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    if (req.url && req.url.startsWith('/weibo-fixture')) {
+      res.end(WEIBO_FIXTURE_HTML);
+      return;
+    }
     res.end(TIEBA_FIXTURE_HTML);
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const fixturePort = server.address().port;
   const fixtureUrl = `http://127.0.0.1:${fixturePort}/f?kw=cs%E8%B5%9B%E4%BA%8B`;
+  const weiboFixtureUrl = `http://127.0.0.1:${fixturePort}/weibo-fixture`;
 
   const chromeProc = spawn(
     CHROME_BIN,
@@ -331,9 +632,10 @@ async function run() {
     assert.deepEqual(popupCheck.moduleTitles, [
       '百度贴吧 · 去除 Inline 广告',
       '新浪 7x24 · 彻底静音',
+      '微博 · 屏蔽 Inline 广告与荐读',
     ]);
-    assert.equal(popupCheck.toggleBtns, 2);
-    console.log('✅ Popup UI rendered cleanly with master switch and both modules');
+    assert.equal(popupCheck.toggleBtns, 3);
+    console.log('✅ Popup UI rendered cleanly with master switch and all 3 modules');
 
     // 3. Connect to the Tieba fixture page and inject Michael's real content scripts to test DOM engine
     const pageTarget = targets.find((t) => t.type === 'page' && t.url.includes('127.0.0.1'));
@@ -521,7 +823,309 @@ async function run() {
     assert.equal(clickResult.datakeyHiddenFallback, true, 'Ads without × must still be hidden via fallback');
     console.log('✅ Click-× mode: clicked × safely, never touched 查看 link, handled popover, hid fallbacks');
 
-    // 4. Test REAL https://finance.sina.com.cn/7x24/ with Michael loaded:
+    // 4. Test Weibo Inline Ad & Recommendation Cleaner (weibo-ad-cleaner) in real browser
+    const weiboTarget = await fetch(
+      `http://127.0.0.1:${debugPort}/json/new?${encodeURIComponent(weiboFixtureUrl)}`,
+      { method: 'PUT' }
+    ).then((r) => r.json());
+
+    const weiboCdp = new CDPClient(weiboTarget.webSocketDebuggerUrl);
+    try {
+      await weiboCdp.send('Runtime.enable');
+      await sleep(300);
+
+      for (const rel of [
+        'core/modules-meta.js',
+        'core/storage.js',
+        'core/content-runtime.js',
+        'modules/weibo-ad-cleaner/index.js',
+      ]) {
+        const code = fs.readFileSync(path.join(EXT_ROOT, rel), 'utf8');
+        await weiboCdp.evaluate(code);
+      }
+
+      // 4a. Following feed ('https://weibo.com/'): verify all ads/荐读/unfollowed-injections hidden,
+      //     DynamicScroller 1px collapse works, and ZERO normal posts/dialogs touched!
+      const weiboHideRes = await weiboCdp.evaluate(`(() => {
+        const cleaner = globalThis.MichaelExt.WeiboAdCleaner.createWeiboAdCleaner({
+          moduleId: 'weibo-ad-cleaner',
+          log: () => {},
+          reportStats: () => {},
+        });
+        globalThis.__michaelWeiboCleaner = cleaner;
+        cleaner.start({
+          mode: 'hide',
+          cleanFeedInlineAds: true,
+          cleanFeedRecommendations: true,
+          cleanUnfollowedInFollowingFeed: true,
+          cleanAsideAndPromotedHot: true,
+          enableHeuristics: true,
+          debugLog: false,
+        });
+        // Run scan explicitly with simulated Following feed URL https://weibo.com/
+        cleaner.scan('manual', 'https://weibo.com/');
+
+        const isHidden = (id) => {
+          const el = document.getElementById(id);
+          if (!el) return true;
+          const style = getComputedStyle(el);
+          return style.display === 'none' || el.getBoundingClientRect().height === 0;
+        };
+
+        return {
+          // Ads & recommendations MUST be hidden
+          homeBanner: isHidden('wb-ad-home-banner'),
+          tipsAd: isHidden('wb-ad-tips'),
+          screenshotJiandu: isHidden('wb-ad-screenshot-jiandu'),
+          metadataAd: isHidden('wb-ad-metadata'),
+          imgTagAd: isHidden('wb-ad-img-tag'),
+          titleRec: isHidden('wb-ad-title-rec'),
+          unfollowedInject: isHidden('wb-ad-unfollowed-inject'),
+          obfBadgeAd: isHidden('wb-ad-obf-badge'),
+          inlineInterest: isHidden('wb-ad-inline-interest'),
+          searchAd: isHidden('wb-search-ad'),
+          asideInterested: isHidden('wb-aside-interested'),
+          hotPromoted: isHidden('wb-hot-promoted'),
+          // DynamicScroller 1px collapse verification (measurable > 0px, no 120px+ blank gap!)
+          jianduSlotHeight: Math.round(document.getElementById('wb-slot-jiandu').getBoundingClientRect().height),
+          wrappedAdSlotHeight: Math.round(document.getElementById('wb-slot-wrapped-ad').getBoundingClientRect().height),
+          normalSlotHeight: Math.round(document.getElementById('wb-slot-normal-1').getBoundingClientRect().height),
+          normalEdgeSlotHeight: Math.round(document.getElementById('wb-slot-normal-edge').getBoundingClientRect().height),
+          embeddedAdHidden: isHidden('wb-embedded-ad-inside-normal'),
+          wrappedAdHidden: isHidden('wb-ad-wrapped'),
+          // Normal posts, organic hot search & dialogs MUST stay visible
+          normalFollowed: isHidden('wb-normal-followed'),
+          normalMentions: isHidden('wb-normal-mentions'),
+          normalAuthorJiandu: isHidden('wb-normal-author-jiandu'),
+          normalRepost: isHidden('wb-normal-repost'),
+          normalEdge: isHidden('wb-normal-edge'),
+          hotOrganic: isHidden('wb-hot-organic'),
+          normalReportDialog: isHidden('wb-normal-report-dialog'),
+          stats: cleaner.getStats(),
+        };
+      })()`);
+
+      assert.equal(weiboHideRes.homeBanner, true, 'Weibo commercial home banner must be hidden');
+      assert.equal(weiboHideRes.tipsAd, true, 'Weibo TipsAd must be hidden');
+      assert.equal(weiboHideRes.screenshotJiandu, true, 'Screenshot LadySweets [荐读] card must be hidden');
+      assert.equal(weiboHideRes.metadataAd, true, 'Weibo data-adid card must be hidden');
+      assert.equal(weiboHideRes.imgTagAd, true, 'Weibo image-obfuscated .wbpro-tag ad must be hidden');
+      assert.equal(weiboHideRes.titleRec, true, 'Weibo top reason bar "为你推荐" card must be hidden');
+      assert.equal(weiboHideRes.unfollowedInject, true, 'Unfollowed +关注 card in Following feed must be hidden');
+      assert.equal(weiboHideRes.obfBadgeAd, true, 'Obfuscated header "广告" badge card must be hidden');
+      assert.equal(weiboHideRes.inlineInterest, true, 'Inline "你可能感兴趣的人" scroller card must be hidden');
+      assert.equal(weiboHideRes.searchAd, true, 's.weibo.com search ad card must be hidden');
+      assert.equal(weiboHideRes.asideInterested, true, 'Sidebar "你可能感兴趣的人" card must be hidden');
+      assert.equal(weiboHideRes.hotPromoted, true, 'Promoted Hot Search row must be hidden');
+      assert.equal(weiboHideRes.wrappedAdHidden, true, 'Wrapped [荐读] article must be hidden');
+      assert.equal(weiboHideRes.embeddedAdHidden, true, 'Embedded data-ad inside normal post must be hidden');
+
+      // DynamicScroller 1px collapse check (including wrapped article AND ensuring embedded ad does not collapse normal slot)
+      assert.equal(weiboHideRes.jianduSlotHeight, 1, 'Hidden virtual scroller item must collapse to exactly 1px');
+      assert.equal(weiboHideRes.wrappedAdSlotHeight, 1, 'Wrapped hidden virtual scroller item must collapse to 1px');
+      assert.ok(weiboHideRes.normalSlotHeight >= 100, 'Normal post virtual scroller item must retain full height');
+      assert.ok(weiboHideRes.normalEdgeSlotHeight >= 100, 'Normal post with embedded ad must NOT collapse its scroller slot');
+
+      // Zero false positives
+      assert.equal(weiboHideRes.normalFollowed, false, 'Normal followed post (-江琪- with 专属) must stay visible');
+      assert.equal(weiboHideRes.normalMentions, false, 'Normal post mentioning 荐读/广告/推荐 must stay visible');
+      assert.equal(weiboHideRes.normalAuthorJiandu, false, 'Normal post by user named "荐读" must stay visible');
+      assert.equal(weiboHideRes.normalRepost, false, 'Normal followed post reposting unfollowed user must stay visible');
+      assert.equal(weiboHideRes.normalEdge, false, 'Normal post with v-show hidden +关注, finance.qq.com link, read-card class, & sibling VideoTitle must stay visible');
+      assert.equal(weiboHideRes.hotOrganic, false, 'Organic numbered Hot Search item must stay visible');
+      assert.equal(weiboHideRes.normalReportDialog, false, 'Report modal with "广告" option must stay visible');
+      console.log('✅ Weibo hide mode: all 14 ad/recommendation/embedded cases hidden, 1px collapse & edge-case zero false positives verified');
+
+      // 4b. Non-following page protection (/hot, s.weibo.com, detail page, guest home)
+      const weiboContextRes = await weiboCdp.evaluate(`(() => {
+        const cleaner = globalThis.__michaelWeiboCleaner;
+        const isHidden = (id) => getComputedStyle(document.getElementById(id)).display === 'none';
+
+        cleaner.scan('manual', 'https://weibo.com/hot');
+        const onHotUnfollowedVisible = !isHidden('wb-ad-unfollowed-inject');
+        const onHotJianduHidden = isHidden('wb-ad-screenshot-jiandu');
+        const onHotSearchNormalVisible = !isHidden('wb-search-normal');
+
+        cleaner.scan('manual', 'https://s.weibo.com/weibo?q=test');
+        const onSearchNormalVisible = !isHidden('wb-search-normal');
+        const onSearchAdHidden = isHidden('wb-search-ad');
+
+        const detailArticle = document.createElement('article');
+        detailArticle.id = 'wb-detail-primary';
+        detailArticle.innerHTML = '<header><a href="/u/888001">某博主</a><button>+关注</button></header><div class="wbpro-feed-content">单条详情页主微博</div>';
+        document.getElementById('app').prepend(detailArticle);
+        cleaner.scan('manual', 'https://weibo.com/888001/AbCdEf123');
+        const onDetailPrimaryVisible = !isHidden('wb-detail-primary');
+        detailArticle.remove();
+
+        const nav = document.querySelector('nav');
+        const savedNavHtml = nav.innerHTML;
+        nav.innerHTML = '<a href="/">首页</a><a href="https://passport.weibo.com/login">登录</a>';
+        const guestCheck = globalThis.MichaelExt.WeiboAdCleaner.isVerifiedFollowingFeed(
+          document,
+          'https://weibo.com/',
+          [document.getElementById('wb-ad-unfollowed-inject')]
+        );
+        nav.innerHTML = savedNavHtml;
+
+        cleaner.scan('manual', 'https://weibo.com/mygroups?gid=1100099887766');
+        const onMyGroupsUnfollowedHidden = isHidden('wb-ad-unfollowed-inject');
+
+        return {
+          onHotUnfollowedVisible,
+          onHotJianduHidden,
+          onHotSearchNormalVisible,
+          onSearchNormalVisible,
+          onSearchAdHidden,
+          onDetailPrimaryVisible,
+          guestFollowingVerified: guestCheck,
+          onMyGroupsUnfollowedHidden,
+        };
+      })()`);
+
+      assert.equal(weiboContextRes.onHotUnfollowedVisible, true, 'Unfollowed card without ad/rec tag must stay visible on /hot');
+      assert.equal(weiboContextRes.onHotJianduHidden, true, '[荐读] card must still be hidden on /hot');
+      assert.equal(weiboContextRes.onSearchNormalVisible, true, 'Normal unfollowed search result must stay visible on s.weibo.com');
+      assert.equal(weiboContextRes.onSearchAdHidden, true, 'Promoted search card must be hidden on s.weibo.com');
+      assert.equal(weiboContextRes.onDetailPrimaryVisible, true, 'Primary article on detail page must NEVER be hidden');
+      assert.equal(weiboContextRes.guestFollowingVerified, false, 'Logged-out guest homepage must not be treated as Following feed');
+      assert.equal(weiboContextRes.onMyGroupsUnfollowedHidden, true, 'Unfollowed card must be hidden on /mygroups');
+      console.log('✅ Weibo route scoping: /hot, s.weibo.com, detail page, guest home, and /mygroups behave accurately');
+
+      // 4c. Automatic MutationObserver test: dynamically scrolled-in [荐读] card hides automatically
+      //     AND in-place vue-recycle-scroller DOM recycling unhides normal posts automatically!
+      const recycleRes = await weiboCdp.evaluate(`(async () => {
+        // 1) Append a brand-new dynamically scrolled-in [荐读] card without manual scan()
+        const dynWrap = document.createElement('div');
+        dynWrap.className = 'vue-recycle-scroller__item-view';
+        dynWrap.innerHTML = \`
+          <div class="wbpro-scroller-item" id="wb-slot-dynamic-rec">
+            <article class="woo-panel-main" mid="5188888888" id="wb-ad-dynamic-rec">
+              <header>
+                <a href="/u/660001">动态推荐账号</a>
+                <span class="head-info_tag_xyz">荐读</span>
+              </header>
+              <div class="wbpro-feed-content">无限滚动新加载出的荐读推广</div>
+            </article>
+          </div>
+        \`;
+        document.querySelector('#scroller .vue-recycle-scroller__item-wrapper').appendChild(dynWrap);
+        await new Promise((r) => setTimeout(r, 120));
+        const dynamicRecAutoHidden = getComputedStyle(document.getElementById('wb-ad-dynamic-rec')).display === 'none';
+
+        // 2) Simulate Vue recycling that exact <article> node into a normal followed post (no manual scan!)
+        const slot = document.getElementById('wb-ad-dynamic-rec');
+        slot.setAttribute('mid', '5199999991');
+        slot.innerHTML = \`
+          <div class="Feed_body_abc">
+            <header>
+              <a href="/u/440099" usercard="440099" class="_name_123"><span>复用后的关注好友</span></a>
+              <a class="_time_123" href="/440099/RecycledNormal">刚刚</a>
+            </header>
+            <div class="wbpro-feed-content">虚拟列表复用此节点后的正常关注微博</div>
+          </div>
+        \`;
+        await new Promise((r) => setTimeout(r, 120));
+        const visibleAfterRecycleToNormal = getComputedStyle(slot).display !== 'none';
+        const slotHeightRestored = document.getElementById('wb-slot-dynamic-rec').getBoundingClientRect().height >= 100;
+
+        // 3) Recycle the same DOM node back into a [荐读] ad (no manual scan!)
+        slot.setAttribute('mid', '5199999992');
+        slot.innerHTML = \`
+          <div class="Feed_body_abc">
+            <header>
+              <a href="/u/660002">新荐读账号</a>
+              <span class="head-info_tag_xyz">荐读</span>
+            </header>
+            <div class="wbpro-feed-content">再次复用为荐读卡片</div>
+          </div>
+        \`;
+        await new Promise((r) => setTimeout(r, 120));
+        const hiddenAfterRecycleToAd = getComputedStyle(slot).display === 'none';
+
+        dynWrap.remove();
+        return {
+          dynamicRecAutoHidden,
+          visibleAfterRecycleToNormal,
+          slotHeightRestored,
+          hiddenAfterRecycleToAd,
+        };
+      })()`);
+
+      assert.equal(recycleRes.dynamicRecAutoHidden, true, 'Dynamically scrolled-in [荐读] card MUST hide automatically via MutationObserver');
+      assert.equal(recycleRes.visibleAfterRecycleToNormal, true, 'Recycled <article> displaying a normal post MUST become visible automatically');
+      assert.equal(recycleRes.slotHeightRestored, true, 'Recycled .wbpro-scroller-item MUST restore full height');
+      assert.equal(recycleRes.hiddenAfterRecycleToAd, true, 'Recycled <article> displaying a [荐读] card MUST hide again automatically');
+      console.log('✅ Weibo MutationObserver & vue-recycle-scroller recycling: auto-hides new ads and auto-restores recycled normal posts');
+
+      // 4d. Reversible stop() test
+      const weiboStopRes = await weiboCdp.evaluate(`(() => {
+        globalThis.__michaelWeiboCleaner.stop();
+        return {
+          styleGone: !document.getElementById('michael-weibo-ad-style'),
+          jianduRestored: getComputedStyle(document.getElementById('wb-ad-screenshot-jiandu')).display !== 'none',
+        };
+      })()`);
+      assert.equal(weiboStopRes.styleGone, true, 'Weibo style tag must be removed on stop()');
+      assert.equal(weiboStopRes.jianduRestored, true, 'Hidden Weibo cards must restore on stop()');
+      console.log('✅ Weibo reversible stop(): style removed and cards restored cleanly');
+
+      // 4e. click_and_hide mode safety test: clicks ×, NEVER clicks +关注, confirms "不感兴趣" popover, hides fallback
+      const weiboClickRes = await weiboCdp.evaluate(`(async () => {
+        let followClicked = 0;
+        let closeClicked = 0;
+        let feedbackClicked = 0;
+
+        document.getElementById('jiandu-follow-btn').addEventListener('click', () => {
+          followClicked += 1;
+        });
+        document.getElementById('jiandu-close-x').addEventListener('click', () => {
+          closeClicked += 1;
+          const pop = document.createElement('div');
+          pop.className = 'woo-pop-main';
+          const opt = document.createElement('button');
+          opt.textContent = '不感兴趣';
+          opt.addEventListener('click', () => {
+            feedbackClicked += 1;
+            pop.remove();
+            document.getElementById('wb-ad-screenshot-jiandu')?.remove();
+          });
+          pop.appendChild(opt);
+          document.body.appendChild(pop);
+        });
+
+        globalThis.__michaelWeiboCleaner.start({
+          mode: 'click_and_hide',
+          cleanFeedInlineAds: true,
+          cleanFeedRecommendations: true,
+          cleanUnfollowedInFollowingFeed: true,
+          cleanAsideAndPromotedHot: true,
+          enableHeuristics: true,
+          debugLog: false,
+        });
+        globalThis.__michaelWeiboCleaner.scan('manual', 'https://weibo.com/');
+
+        await new Promise((r) => setTimeout(r, 280));
+        return {
+          followClicked,
+          closeClicked,
+          feedbackClicked,
+          jianduRemoved: !document.getElementById('wb-ad-screenshot-jiandu'),
+          metadataFallbackHidden: getComputedStyle(document.getElementById('wb-ad-metadata')).display === 'none',
+        };
+      })()`);
+
+      assert.equal(weiboClickRes.followClicked, 0, 'MUST NEVER click +关注 button!');
+      assert.equal(weiboClickRes.closeClicked, 1, 'Should click × button exactly once');
+      assert.equal(weiboClickRes.feedbackClicked, 1, 'Should auto-click "不感兴趣" popover option');
+      assert.equal(weiboClickRes.jianduRemoved, true, 'LadySweets [荐读] card should be dismissed via × flow');
+      assert.equal(weiboClickRes.metadataFallbackHidden, true, 'Ads without × must still be hidden via fallback');
+      console.log('✅ Weibo click-× mode: safely clicked ×, never clicked +关注, confirmed popover, hid fallbacks');
+    } finally {
+      weiboCdp.close();
+    }
+
+    // 5. Test REAL https://finance.sina.com.cn/7x24/ with Michael loaded:
     //    - Verify zero toolbar badge
     //    - Verify automatic browser-level tab mute
     //    - Verify MAIN-world silencer blocks createjs.Sound.play, WebAudio, HTMLAudio, speechSynthesis, Notification
@@ -537,9 +1141,16 @@ async function run() {
     try {
       await sinaCdp.send('Runtime.enable');
       await swCdp.send('Runtime.enable');
-      await sleep(3000);
+      for (let i = 0; i < 40; i += 1) {
+        const ready = await sinaCdp
+          .evaluate('Boolean(document.querySelector("input.soundswitch"))')
+          .catch(() => false);
+        if (ready) break;
+        await sleep(300);
+      }
+      await sleep(300);
 
-      // 4a. Check browser-level tab mute & zero badge from Michael's Service Worker
+      // 5a. Check browser-level tab mute & zero badge from Michael's Service Worker
       const swState = await swCdp.evaluate(`(async () => {
         const tabs = await chrome.tabs.query({ url: '*://finance.sina.com.cn/7x24*' });
         const tab = tabs[0];
@@ -561,7 +1172,7 @@ async function run() {
       assert.equal(swState.tabBadge, '', 'Per-tab extension badge MUST remain empty (silent mode)');
       console.log(`✅ Live Sina 7x24 tab auto-muted (reason: ${swState.muteReason}) with empty badge`);
 
-      // 4b. Verify MAIN-world audio/SoundJS/WebAudio/speech/Notification silencer + checkbox sync on live page
+      // 5b. Verify MAIN-world audio/SoundJS/WebAudio/speech/Notification silencer + checkbox sync on live page
       const sinaPageCheck = await sinaCdp.evaluate(`(async () => {
         const events = [];
         window.addEventListener('michael:sina-mute-event', (e) => events.push(e.detail.source));
@@ -601,6 +1212,8 @@ async function run() {
           installed,
           dataAttr,
           checkboxChecked,
+          readyState: document.readyState,
+          href: location.href,
           audioMuted: audioEl.muted,
           audioVolume: audioEl.volume,
           audioPaused: audioEl.paused,
@@ -613,7 +1226,11 @@ async function run() {
 
       assert.equal(sinaPageCheck.installed, true, 'MAIN-world page-silencer.js must be installed');
       assert.equal(sinaPageCheck.dataAttr, '1', 'Isolated script must sync data-michael-sina-mute=1');
-      assert.equal(sinaPageCheck.checkboxChecked, false, 'Sina .soundswitch checkbox must be unchecked');
+      assert.equal(
+        sinaPageCheck.checkboxChecked,
+        false,
+        `Sina .soundswitch checkbox must be unchecked (href=${sinaPageCheck.href}, readyState=${sinaPageCheck.readyState})`
+      );
       assert.equal(sinaPageCheck.audioMuted, true, 'HTMLAudio must be muted');
       assert.equal(sinaPageCheck.audioVolume, 0, 'HTMLAudio volume must be 0');
       assert.equal(sinaPageCheck.audioPaused, true, 'HTMLAudio must remain paused');
@@ -625,7 +1242,7 @@ async function run() {
       assert.ok(sinaPageCheck.blockedSources.includes('Notification'), 'Notification should be intercepted');
       console.log('✅ Live Sina 7x24 MAIN-world silencer blocked all sound channels:', [...new Set(sinaPageCheck.blockedSources)].join(', '));
 
-      // 4c. Verify navigating away from /7x24/ automatically unmutes the tab
+      // 5c. Verify navigating away from /7x24/ automatically unmutes the tab
       await swCdp.evaluate(`(async () => {
         await chrome.tabs.update(${swState.tabId}, { url: '${fixtureUrl}' });
       })()`);

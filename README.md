@@ -35,6 +35,16 @@
   2. **页面主世界（MAIN world, `document_start`）音频拦截**：阻断 `createjs.Sound.play`、Web Audio API（`AudioContext` / `AudioScheduledSourceNode.start`）、HTML5 `Audio`/`Video`、`speechSynthesis` 语音播报以及 `Notification` 桌面通知提示音（防止 macOS 语音或通知音效绕过标签页静音）。
   3. **页面 UI 同步**：自动取消页面上原本失效的「声音提醒」勾选状态，保持界面与实际静音状态一致。
 
+### 3. 微博 · 屏蔽 Inline 广告与荐读 (`weibo-ad-cleaner`)
+
+- **适用站点**：`weibo.com` 及子域名（含首页全部关注、`/mygroups` 最新微博与分组、`/hot` 热门发现、`s.weibo.com` 搜索页等）
+- **核心识别与防误杀机制**：
+  1. **广告与商业推广识别**：拦截带 `data-ad` / `data-adid` / `title_source` 元数据、头部 `广告`/`推广`/`热推`/`粉丝头条` 等角标、图片混淆广告标签（`.wbpro-tag img[src^="data:image/"]`）、商业域名（`biz.weibo.com` / `kadmimage.biz.weibo.com`）以及 `TipsAd` 与首页商业横幅。
+  2. **“荐读/推荐”与未关注强插推荐屏蔽**：精准识别带 `荐读` / `推荐` / `热门内容` / `猜你喜欢` 等标签或顶部推荐理由栏的卡片；并在已登录的关注流（首页 `/`、`/home`、`/mygroups`）中屏蔽强行插入的未关注 `+关注` 推荐卡片（严格限定在关注流，不误伤 `/hot`、搜索页、博主主页、单条微博详情页及转发原文）。
+  3. **侧栏推荐与热搜推广位**：隐藏右侧栏“你可能感兴趣的人”/“关注推荐”模块，并仅过滤热搜榜中的广告/推广/推荐条目，保留正常自然热搜。
+  4. **虚拟滚动（`vue-recycle-scroller`）零空白与防复用串号**：通过独立 `data-michael-weibo-hidden` 属性隐藏 `<article>` 并将 `.wbpro-scroller-item` 折叠为 `1px`（让 `DynamicScroller` 的 `ResizeObserver` 立即重排后续卡片，避免大块空白），同时在每次 DOM 变更时执行无状态对账，节点被虚拟列表复用为正常关注微博时自动恢复显示。
+  5. **严格内容隔离**：标签扫描严格排除正文区、转发区、评论区、作者昵称、超话名与弹窗表单，正文或评论讨论“广告/荐读”绝不误杀。
+
 ### 静默工作模式
 - 扩展图标**不显示任何数字或状态 Badge**，所有模块静默运行；需要核查某页具体清理或拦截了哪些内容时，点击工具栏 **Michael** 图标即可在 Popup 的「本页清理记录」中随时查看。
 
@@ -53,9 +63,11 @@ michael-extension/
 ├── modules/
 │   ├── tieba-ad-cleaner/
 │   │   └── index.js              # 模块 #1：百度贴吧 Inline 广告清理
-│   └── sina-7x24-mute/
-│       ├── page-silencer.js      # 模块 #2 (MAIN world)：拦截 SoundJS/WebAudio/Audio/语音/通知
-│       └── index.js              # 模块 #2 (ISOLATED)：同步配置、静音 DOM 媒体与 UI 状态
+│   ├── sina-7x24-mute/
+│   │   ├── page-silencer.js      # 模块 #2 (MAIN world)：拦截 SoundJS/WebAudio/Audio/语音/通知
+│   │   └── index.js              # 模块 #2 (ISOLATED)：同步配置、静音 DOM 媒体与 UI 状态
+│   └── weibo-ad-cleaner/
+│       └── index.js              # 模块 #3：微博 Inline 广告、荐读与未关注强插推荐清理
 ├── content/
 │   └── bootstrap.js              # 内容脚本启动入口
 ├── popup/                        # 自动根据 modules-meta.js 渲染的统一控制面板
@@ -75,5 +87,6 @@ michael-extension/
 
 ```bash
 node tests/tieba-ad-cleaner.test.mjs
+node tests/weibo-ad-cleaner.test.mjs
 node tests/browser-e2e.test.mjs
 ```

@@ -42,10 +42,19 @@ sandbox.globalThis = sandbox;
 const ctx = vm.createContext(sandbox);
 loadScriptIntoContext('core/modules-meta.js', ctx);
 loadScriptIntoContext('core/storage.js', ctx);
+loadScriptIntoContext('modules/tieba-ad-cleaner/index.js', ctx);
 
 const { MichaelExt } = sandbox;
 assert.ok(MichaelExt, 'MichaelExt namespace should exist');
-assert.equal(MichaelExt.MODULES_META.length, 2);
+assert.equal(MichaelExt.MODULES_META.length, 3);
+
+// Strict ad-domain matching in tieba-ad-cleaner (no suffix false positives on finance.qq.com / game.qq.com)
+assert.equal(MichaelExt.TiebaAdCleaner.matchesAdDomain('https://e.qq.com/click'), true);
+assert.equal(MichaelExt.TiebaAdCleaner.matchesAdDomain('https://cm.e.qq.com/click'), true);
+assert.equal(MichaelExt.TiebaAdCleaner.matchesAdDomain('https://eclick.baidu.com/fp.htm'), true);
+assert.equal(MichaelExt.TiebaAdCleaner.matchesAdDomain('https://finance.qq.com/a/123'), false);
+assert.equal(MichaelExt.TiebaAdCleaner.matchesAdDomain('https://game.qq.com/news'), false);
+assert.equal(MichaelExt.TiebaAdCleaner.matchesAdDomain('https://live.qq.com/100'), false);
 
 const tiebaMeta = MichaelExt.getModuleMeta('tieba-ad-cleaner');
 const sinaMeta = MichaelExt.getModuleMeta('sina-7x24-mute');
@@ -103,6 +112,7 @@ const jsFiles = [
   'modules/tieba-ad-cleaner/index.js',
   'modules/sina-7x24-mute/page-silencer.js',
   'modules/sina-7x24-mute/index.js',
+  'modules/weibo-ad-cleaner/index.js',
   'content/bootstrap.js',
   'popup/popup.js',
 ];

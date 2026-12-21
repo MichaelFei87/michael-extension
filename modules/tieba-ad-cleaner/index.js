@@ -249,15 +249,35 @@
     );
   }
 
+  function matchesAdDomain(rawUrl) {
+    if (!rawUrl || typeof rawUrl !== 'string') return false;
+    const trimmed = rawUrl.trim();
+    if (!trimmed || trimmed.startsWith('data:') || trimmed.startsWith('javascript:') || trimmed.startsWith('#')) {
+      return false;
+    }
+    try {
+      const base =
+        root.location && /^https?:/i.test(root.location.href || '')
+          ? root.location.href
+          : 'https://tieba.baidu.com/';
+      const parsed = new URL(trimmed, base);
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+      const host = parsed.hostname.toLowerCase();
+      for (const domain of AD_DOMAIN_PATTERNS) {
+        if (host === domain || host.endsWith(`.${domain}`)) return true;
+      }
+    } catch {
+      return false;
+    }
+    return false;
+  }
+
   function hasAdNetworkUrl(el) {
     if (!el || typeof el.querySelectorAll !== 'function') return false;
     const nodes = el.querySelectorAll('a[href], iframe[src], img[src]');
     for (const node of nodes) {
-      const url = (node.getAttribute('href') || node.getAttribute('src') || '').toLowerCase();
-      if (!url) continue;
-      for (const domain of AD_DOMAIN_PATTERNS) {
-        if (url.includes(domain)) return true;
-      }
+      const rawUrl = node.getAttribute('href') || node.getAttribute('src') || '';
+      if (matchesAdDomain(rawUrl)) return true;
     }
     return false;
   }
@@ -648,6 +668,8 @@
       }
       for (const node of adUrlNodes) {
         if (node.closest(`.${HIDDEN_CLASS}`)) continue;
+        const rawUrl = node.getAttribute('href') || node.getAttribute('src') || '';
+        if (!matchesAdDomain(rawUrl)) continue;
         const card = findHeuristicCardContainer(node);
         if (!card || isStructuralRoot(card)) continue;
         if (countNormalThreadLinks(card) > 0 && !hasExplicitAdMarker(card)) continue;
@@ -1065,5 +1087,6 @@
     resolveKnownAdContainer,
     extractAdPreview,
     isNormalThreadLink,
+    matchesAdDomain,
   };
 })(globalThis);
